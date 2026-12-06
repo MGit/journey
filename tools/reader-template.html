@@ -120,6 +120,9 @@ button { font: inherit; color: inherit; }
 }
 @media (max-width: 480px) { .page { padding: 1.8rem 1.35rem 1.2rem; font-size: .98rem; } }
 .page .theme { text-align: center; margin-bottom: .3rem; }
+/* Proofread or still a draft: the author's sign-off (validated in Reflections Studio) */
+.page .proof { margin: -.75rem 0 .2rem; text-align: center; font-family: var(--display); font-size: .62rem; letter-spacing: .12em; text-transform: uppercase; color: var(--quiet); opacity: .8; }
+.page .proof.done { color: var(--clay); opacity: 1; }
 .ep { text-align: center; display: grid; gap: .35rem; padding-inline: .4rem; margin-bottom: .6rem; }
 .ep .words { font-size: 1.06rem; line-height: 1.45; }
 .ep.own .words { font-style: italic; }
@@ -218,7 +221,7 @@ dialog.outline::backdrop { background: rgb(20 16 12 / .45); }
 /* Each page under its section: number, the opening of its epigraph, who said it */
 .toc .pages { list-style: none; margin: 0 0 .5rem; padding: 0; display: grid; }
 .pg {
-  display: grid; grid-template-columns: 2.1rem minmax(0, 1fr); gap: .5rem; align-items: baseline; text-align: left; cursor: pointer;
+  display: grid; grid-template-columns: 2.7rem minmax(0, 1fr); gap: .5rem; align-items: baseline; text-align: left; cursor: pointer;
   background: none; border: 0; border-radius: 6px; padding: .4rem .5rem; margin-inline: -.5rem; width: calc(100% + 1rem);
 }
 .pg:hover { background: var(--paper-2); }
@@ -231,6 +234,9 @@ dialog.outline::backdrop { background: rgb(20 16 12 / .45); }
 .pg-by { font-family: var(--display); font-size: .66rem; letter-spacing: .1em; text-transform: uppercase; color: var(--quiet); }
 .pg[aria-current] { background: var(--paper-2); box-shadow: inset 2px 0 0 var(--clay); }
 .pg[aria-current] .pg-no, .pg[aria-current] .pg-words { color: var(--clay); }
+.pg-no .tick { color: var(--clay); margin-right: .2em; font-size: .75rem; }
+.toc-key { margin: -.2rem 0 .6rem; font-size: .8rem; color: var(--quiet); }
+.toc-key .tick { color: var(--clay); }
 </style>
 </head>
 <body>
@@ -280,6 +286,7 @@ dialog.outline::backdrop { background: rgb(20 16 12 / .45); }
       <h2 id="outline-h">Contents</h2>
       <button class="linkbtn" id="toc-close" type="button">Close</button>
     </div>
+    <p class="toc-key"><span class="tick" aria-hidden="true">✓</span> proofread by the author; the other pages are drafts.</p>
     <ol class="toc" id="toc"></ol>
   </div>
 </dialog>
@@ -362,7 +369,10 @@ dialog.outline::backdrop { background: rgb(20 16 12 / .45); }
         const b = el('button', 'pg'); b.type = 'button'; b.dataset.i = i;
         const text = el('span', 'pg-text'); text.append(el('span', 'pg-words', d.hint));
         if (d.by) text.append(el('span', 'pg-by', d.by));
-        b.append(el('span', 'pg-no', d.no), text);
+        const no = el('span', 'pg-no');
+        if (d.proof === 'done') { const t = el('span', 'tick', '✓'); t.title = 'Proofread'; t.setAttribute('aria-hidden', 'true'); no.append(t); }
+        no.append(d.no);
+        b.append(no, text);
         const li = el('li'); li.append(b); list.append(li);
       } else if (d.kind === 'section') {
         section(i, d.title, d.range);

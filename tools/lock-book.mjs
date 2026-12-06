@@ -69,8 +69,13 @@ function dayPage(d) {
   // What the Contents shows for this page (pages have no titles): the epigraph, and who said it.
   const hint = clip(ep ? plain(ep.r) : plain(d.reflection?.[0]?.r), 150);
   const by = ep && ep.type !== 'italic' ? ep.author.split(',')[0] : '';
-  return `<article class="page" data-kind="page" data-no="${d.no}" data-section="${x(d.theme)}" data-hint="${x(hint)}" data-by="${x(by)}" aria-label="Page ${d.no}, ${x(d.theme)}">
+  // Proofread = the author validated the page in Reflections Studio (`validated` in the export).
+  const proof = d.validated
+    ? '<p class="proof done"><span aria-hidden="true">✓</span> Proofread</p>'
+    : '<p class="proof">Draft, not yet proofread</p>';
+  return `<article class="page" data-kind="page" data-no="${d.no}" data-section="${x(d.theme)}" data-hint="${x(hint)}" data-by="${x(by)}" data-proof="${d.validated ? 'done' : 'draft'}" aria-label="Page ${d.no}, ${x(d.theme)}${d.validated ? ', proofread' : ', draft'}">
 <p class="label theme">${x(d.theme)}</p>
+${proof}
 ${ep ? `<div class="ep${ep.type === 'italic' ? ' own' : ''}"><p class="words">${words}</p>${credit}</div>` : ''}
 <div class="body">${blocks(d.reflection, d.no)}</div>
 ${refs.length ? `<div class="refs"><p class="label">Sources</p><ol>${refs.join('')}</ol></div>` : ''}
@@ -167,4 +172,5 @@ const payload = JSON.stringify({ v: 1, iter: ITERATIONS, salt: b64(salt), iv: b6
 await mkdir(path.dirname(OUT), { recursive: true });
 await writeFile(OUT, template.replace(PLACEHOLDER, payload));
 const sections = (book.sections || []).filter((s) => s.name).length;
-console.log(`Locked the book (exported ${book.today}): ${pages} pages in ${sections} sections, plus front and back matter → ${path.relative(root, OUT)}`);
+const proofread = (book.sections || []).reduce((n, s) => n + s.days.filter((d) => d.validated).length, 0);
+console.log(`Locked the book (exported ${book.today}): ${pages} pages in ${sections} sections (${proofread} proofread), plus front and back matter → ${path.relative(root, OUT)}`);
