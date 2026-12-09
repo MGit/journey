@@ -52,6 +52,7 @@ export class SpritePlayer {
     this.sway = new Spring({ hz: 0.9, damping: 0.75 });    // degrees of tilt
     this.nod = new Spring({ hz: 1.6, damping: 0.8 });      // vertical squash (fraction)
     this.swayTarget = 0;
+    this.nodUntil = 0;         // listenNod(): a small nod while the other person pauses mid-thought
     this.nextSway = 0;
     this.lastFrame = performance.now();
     this.nextBlink = performance.now() + 2500;
@@ -140,6 +141,9 @@ export class SpritePlayer {
     this.busy = null;
     this.goto(t.to);
   }
+
+  // a listening nod (a face's squash spring): when the other person pauses but isn't finished, like an "mm-hm"
+  listenNod() { if (performance.now() > this.nodUntil + 1750) this.nodUntil = performance.now() + 260; }   // one per 2 s at most
 
   setAutoFidgets(on) {
     this.autoFidgets = on;
@@ -365,7 +369,8 @@ export class SpritePlayer {
       if (!this.speech) this.swayTarget = 0;
       const top = face.spec.levels.length - 1 || 1;
       const angle = this.sway.step(this.swayTarget, dt);
-      const squash = this.nod.step(this.speech ? -0.008 * (tb.scale ?? 0.6) * (this.mouth / top) : 0, dt);
+      const listening = !this.speech && now < this.nodUntil ? -0.006 * (tb.scale ?? 0.6) : 0;
+      const squash = this.nod.step(this.speech ? -0.008 * (tb.scale ?? 0.6) * (this.mouth / top) : listening, dt);
       if (Math.abs(angle) > 0.005 || Math.abs(squash) > 0.0001) {
         bend = ` rotate(${angle.toFixed(3)}deg) scaleY(${(1 + squash).toFixed(5)})`;
         const [ox, oy] = tb.origin || [0.5, 0.92];

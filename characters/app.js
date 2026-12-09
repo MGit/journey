@@ -7,7 +7,19 @@
 //
 // Options: ?ws=ws://localhost:8010/v1/realtime the agent (default: launch.sh's tunnel; on an https page, the same host's
 // /v1/realtime), ?tts=<voice> another voice, ?ask=4 seconds of quiet before the character speaks first (0 = never),
-// ?bargeIn=1 your voice cuts the character off, ?voice=0 no agent (keys only), ?agc=0 no mic gain, ?debug=1.
+// ?bargeIn=1 your voice cuts the character off, ?voice=0 no agent (keys only), ?agc=0 no mic gain, ?talk=0 no
+// conversation behaviours (the agent answers every turn by itself), ?debug=1.
+//
+// Conversation behaviours (engine/talk.js, docs/research/spoken_engagement.md): the page, not the agent, decides when
+// she answers (create_response off). After a turn it waits for the words, waits longer when the turn ends on "and",
+// "so", "um" (and starts over if they go on), then asks for the reply with her instructions + "About this visit" (their
+// name, their own phrases, the cards) + the moves for this reply (echo their last words, ask or use their name, one
+// sincere compliment, a callback, a reply with no question). The visit block also goes to session.update every turn.
+//
+// Languages (engine/lang.js; live.json "languages": ["en", "fr"]): every turn is checked. A language it can tell (or
+// asked for: "can you speak French?"), supported and not the current one, becomes the language of everything: the
+// system prompt's language line, the voice (session audio.output.language -> the TTS), the conversation behaviours'
+// word lists and the on-screen hints. It starts in ?lang=, else the browser's language if supported, else the first.
 // Keys: space / click start, T play the test line (the mouth without the agent), K draw / put away a card (a deck),
 // F full screen, D debug, C cursor,
 // X end the visit (exit clip, then the cards), Esc back to the cards. Saying you're finished ends it too (end_visit).
@@ -15,6 +27,8 @@ import { SpritePlayer } from "./engine/player.js";
 import { SpriteDirector } from "./engine/director.js";
 import { MouthQuantizer, VoiceMeter } from "./engine/mouth.js";
 import { CardStage } from "./engine/cards.js";
+import { Talk } from "./engine/talk.js";
+import { LANGS, detectLanguage, asksFor } from "./engine/lang.js";
 
 const P = new URLSearchParams(location.search);
 const SLUG = P.get("character");
@@ -27,6 +41,8 @@ const WS_URL = P.get("ws") || SITE.ws || defaultWs;
 // recogniser's live transcript), so a cough or its own echo doesn't cut it off; ?bargeIn=1 stops it at the first sound
 // (server VAD), ?bargeIn=0 never.
 const BARGE_IN = P.get("bargeIn") === "1", BARGE_WORDS = P.get("bargeIn") === "0" ? Infinity : 3;
+// listening noises in any of the languages (people mix them): they never cut her off
+const BACKCHANNEL = new Set(Object.values(LANGS).flatMap((g) => g.lex.backchannel));
 const RATE = 24000, MIC_CHUNK = 960, FIRST_LEAD = 0.06, GAP_LEAD = 0.03;
 const $ = (s) => document.querySelector(s);
 const TOUCH = matchMedia("(pointer: coarse)").matches;
@@ -77,8 +93,9 @@ async function picker() {
 // ------------------------------------------------------------------------------------------------ a character
 const S = { started: false, away: true, performing: false, log: [], lastActivity: performance.now(), userTalking: false,
             ws: null, ready: false, responding: false, respondingSince: 0, ctx: null, playGain: null, analyser: null,
-            sources: new Set(), nextTime: 0, replyText: "", partial: "", greeted: false, calls: [], cardTold: null };
-let live, player, director, meter, quant = {}, persona = "", deck = null, cards = null;
+            sources: new Set(), nextTime: 0, replyText: "", partial: "", greeted: false, calls: [], cardTold: null,
+            turnParts: [], turnTimer: 0, held: false, moves: [], replyQueued: false, storyTurns: null };
+let live, player, director, meter, quant = {}, persona = "", deck = null, cards = null, talk = null;
 const base = `characters/${SLUG}/`;
 const speaking = () => S.sources.size > 0;
 const send = (ev) => S.ws?.readyState === 1 && S.ws.send(JSON.stringify(ev));
@@ -114,6 +131,11 @@ async function character() {
     if (deck.persona) persona += "\n\n" + deck.persona;
   }
   persona += "\n\n" + (live.end_note || END_NOTE);
+  S.langs = (live.languages || ["en"]).filter((c) => LANGS[c]);
+  if (!S.langs.length) S.langs = ["en"];
+  const browser = (navigator.language || "").slice(0, 2).toLowerCase();
+  S.lang = [P.get("lang"), browser].find((c) => S.langs.includes(c)) || S.langs[0];
+  if (P.get("talk") !== "0" && live.talk !== false) talk = new Talk(live.talk || {}, S.lang);
   director = new SpriteDirector(player, {
     // a fidget that hides the face (a whole-body clip) only in a real lull: no reply on its way and nobody spoke for
     // 8 s; a clip under the still (still_over: the face keeps talking) any quiet moment
@@ -125,7 +147,7 @@ async function character() {
   const enter = live.enter && graph.transitions[live.enter];
   if (enter) player.goto(enter.from, { quiet: true });
   else S.away = false;
-  hint(`${TOUCH ? "tap" : "click or press space"} to talk to ${live.title || SLUG}`);
+  hint(ui()[TOUCH ? "tap" : "start"](live.title || SLUG));
   requestAnimationFrame(frame);
   setInterval(() => { S.micNode?.port.postMessage({ held: speaking() }); director.setSpeaking(speaking()); if (S.userTalking) director.lastSpeech = director.clock(); }, 50);
   setInterval(talkPoses, 100);
@@ -188,7 +210,7 @@ const leaveStage = () => act(async () => {
     await player.play(live.exit);
   }
   S.away = true;
-  hint(TOUCH ? "tap to call them back" : "click or press space to call them back · Esc for the other characters");
+  hint(ui()[TOUCH ? "tap_back" : "back"]);
 });
 
 function quiet() {
@@ -380,12 +402,12 @@ async function answerCalls(calls) {
       const card = deck.cards[c.drawn || showDrawn(c)];
       out = `drawn: ${card.name}, it is on the screen now`;
       notes.push(`(The card you drew is ${card.name}${card.numeral != null ? ` (${card.numeral})` : ""}. What it means: ${card.modern} ` +
-        `${card.meaning || ""} Story seed: ${card.story_seed} ${c.args?.topic ? `What they came to talk about: ${c.args.topic}. ` : ""}${(deck.answer_note || "Name it, say what it means in plain words and tell a short story from it.").replace("{character}", parableHero())} Don't mention this note.)`);
+        `${card.meaning || ""} Story seed: ${card.story_seed} ${c.args?.topic ? `What they came to talk about: ${c.args.topic}. ` : ""}${talk?.name ? `Say their name, ${talk.name}, as you reveal the card. ` : ""}${(deck.answer_note || "Name it, say what it means in plain words and tell a short story from it.").replace("{character}", parableHero())} Don't mention this note.)`);
     }
     send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: c.call_id, output: out } });
   }
   for (const n of notes) send({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: n }] } });
-  send({ type: "response.create", response: { tool_choice: "none" } });     // the story: words only, no second draw
+  send({ type: "response.create", response: { tool_choice: "none", ...withVisit() } });     // the story: words only, no second draw
   S.responding = true; S.respondingSince = performance.now();
 }
 // The goodbye plays out, the exit clip plays, the page fades and goes back to the cards. A call without words gets a
@@ -399,7 +421,7 @@ async function endVisit(call, said) {
   send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: call.call_id, output: "the visit ends" } });
   if (!said.trim()) {
     send({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: "(Say one short warm goodbye. Don't mention this note.)" }] } });
-    send({ type: "response.create", response: { tool_choice: "none" } });
+    send({ type: "response.create", response: { tool_choice: "none", ...withVisit() } });
     S.responding = true;
     const t0 = performance.now();
     while ((S.responding || !speaking()) && performance.now() - t0 < 6000) await new Promise((r) => setTimeout(r, 100));
@@ -432,6 +454,8 @@ function showDrawn(c) {           // the call's card, drawn once and shown at on
   log(`card: ${esc(deck.cards[c.drawn].name)}${args.topic ? ` (${esc(args.topic)}${args.theme ? `, ${esc(args.theme)}` : ""})` : ""}`, true);
   cards.show(deck.cards[c.drawn]);
   S.cardTold = 0;
+  S.storyTurns = 0;
+  talk?.cards.push(deck.cards[c.drawn].name);
   return c.drawn;
 }
 function putCardAway() { S.cardTold = null; cards?.hide(); }
@@ -439,7 +463,76 @@ function putCardAway() { S.cardTold = null; cards?.hide(); }
 // ------------------------------------------------------------------------------------------------ the agent
 function say(note) {
   send({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: note }] } });
-  send({ type: "response.create" });
+  send({ type: "response.create", response: withVisit() });
+  S.responding = true; S.respondingSince = performance.now();
+}
+
+// ------------------------------------------------------------------------------------------------ conversation behaviours
+// Her instructions now: the persona, then what the page knows about this visit (rebuilt every turn, at the end, so the
+// agent's prefix cache keeps the persona), then this reply's moves.
+function instructions(moves = []) {
+  const langLine = S.langs?.length > 1 || S.lang !== "en" ? `\n\n${LANGS[S.lang].reply}` : "";
+  if (!talk) return persona + langLine;
+  const m = talk.prompt(moves);
+  return `${persona}\n\n${talk.visit()}${langLine}${m ? `\n\n${m}` : ""}`;
+}
+const ui = () => LANGS[S.lang || "en"].ui;
+// A new language? Supported and not the current one: everything switches to it (see the top of this file).
+function checkLanguage(text) {
+  if (!S.langs || S.langs.length < 2) return;
+  const want = asksFor(text, S.langs) || detectLanguage(text, S.langs);
+  if (!want || want === S.lang) return;
+  S.lang = want;
+  talk?.setLanguage(want);
+  log(`language: ${LANGS[want].name}`, true);
+  S.sentInstructions = instructions();
+  send({ type: "session.update", session: { type: "realtime", instructions: S.sentInstructions,
+                                            audio: { output: { language: LANGS[want].tts } } } });
+}
+const withVisit = () => (talk || S.langs?.length > 1 ? { instructions: instructions() } : {});
+function sendVisit() {          // the system prompt, updated every turn (the agent pre-reads it while they talk)
+  const text = instructions();
+  if (!talk || text === S.sentInstructions) return;
+  S.sentInstructions = text;
+  send({ type: "session.update", session: { type: "realtime", instructions: text } });
+}
+// A turn ended: wait for its words, then (unless it trails off) answer. Speech again cancels the wait; the next turn's
+// end answers both.
+function turnEnded(itemId) {
+  if (!talk) return;
+  S.turnParts.push({ id: itemId, text: S.partial, done: false });
+  clearTimeout(S.turnTimer);
+  S.turnTimer = setTimeout(() => decide(), 900);           // the final words usually come well before this
+}
+function turnWords(itemId, text) {
+  const part = S.turnParts.find((x) => x.id === itemId);
+  if (!part) return;
+  part.text = text || part.text;
+  part.done = true;
+  if (S.turnParts.every((x) => x.done)) { clearTimeout(S.turnTimer); decide(); }
+}
+function turnResumed() { if (talk && S.turnParts.length) { clearTimeout(S.turnTimer); S.held = false; } }
+function decide() {
+  const text = S.turnParts.map((x) => x.text).join(" ").replace(/\s+/g, " ").trim();
+  if (!text) { S.turnParts = []; return; }
+  const hold = S.held ? 0 : talk.holdMs(text);
+  if (hold) { S.held = true; log(`(waiting: "${esc(text.split(" ").slice(-2).join(" "))}" sounds unfinished)`); S.turnTimer = setTimeout(decide, hold); return; }
+  S.turnParts = []; S.held = false;
+  if (S.leaving) return;
+  checkLanguage(text);
+  talk.heard(text);
+  if (S.storyTurns != null) S.storyTurns += 1;
+  if (S.responding) { S.replyQueued = true; return; }       // she's still talking: answer when she's done
+  reply();
+}
+function reply() {
+  S.replyQueued = false;
+  const story = S.storyTurns != null && S.storyTurns <= 1;  // the card's parable is half told: leave it room
+  const moves = talk.plan({ story });
+  S.moves = moves;
+  if (moves.length) log(`(moves: ${moves.map((x) => x.move).join(", ")})`);
+  sendVisit();
+  send({ type: "response.create", response: { instructions: instructions(moves) } });
   S.responding = true; S.respondingSince = performance.now();
 }
 
@@ -447,9 +540,9 @@ function onEvent(ev) {
   switch (ev.type) {
     case "session.created":
       send({ type: "session.update", session: {
-        type: "realtime", instructions: persona, tools: agentTools(), tool_choice: "auto",
-        audio: { input: { turn_detection: { type: "server_vad", create_response: true, interrupt_response: BARGE_IN } },
-                 output: { voice: voiceName() } } } });
+        type: "realtime", instructions: instructions(), tools: agentTools(), tool_choice: "auto",
+        audio: { input: { turn_detection: { type: "server_vad", create_response: !talk, interrupt_response: BARGE_IN } },
+                 output: { voice: voiceName(), ...(S.langs.length > 1 || S.lang !== "en" ? { language: LANGS[S.lang].tts } : {}) } } } });
       break;
     case "session.updated":
       if (!S.ready) { S.ready = true; S.lastActivity = performance.now(); log("agent ready", true); }
@@ -460,17 +553,25 @@ function onEvent(ev) {
     case "input_audio_buffer.speech_stopped": {
       const talking = ev.type === "character_voice.vad" ? ev.speaking : ev.type === "input_audio_buffer.speech_started";
       S.userTalking = talking; S.lastActivity = performance.now();
+      if (talking) turnResumed();
       if (ev.type === "input_audio_buffer.speech_started" && BARGE_IN) stopPlayback();
-      if (ev.type === "input_audio_buffer.speech_stopped" && S.partial) {
-        log(`you: ${esc(S.partial)}`);
-        S.heard = [...(S.heard || []), S.partial].slice(-3);      // the listener's last turns (a named card must be in them)
+      if (ev.type === "input_audio_buffer.speech_stopped") {
+        if (S.partial) {
+          log(`you: ${esc(S.partial)}`);
+          checkLanguage(S.partial);
+          S.heard = [...(S.heard || []), S.partial].slice(-3);      // the listener's last turns (a named card must be in them)
+        }
+        turnEnded(ev.item_id);
         S.partial = "";
       }
       break;
     }
+    case "conversation.item.input_audio_transcription.completed": turnWords(ev.item_id, ev.transcript); break;
+    case "character_voice.turn_check": if (!ev.complete && !speaking()) player.listenNod?.(); break;   // a pause, not the end: nod
     case "character_voice.partial":
       S.partial = ev.text || "";
-      if (speaking() && !S.leaving && S.partial.trim().split(/\s+/).length >= BARGE_WORDS) interrupt();
+      // "yeah", "mm", "ok" while she talks are listening noises, not interruptions (spoken_engagement.md rule 4)
+      if (speaking() && !S.leaving && S.partial.toLowerCase().split(/[^a-z']+/).filter((w) => w && !BACKCHANNEL.has(w)).length >= BARGE_WORDS) interrupt();
       break;
     case "response.created": S.responding = true; S.respondingSince = performance.now(); S.replyText = ""; break;
     case "response.output_audio.delta":
@@ -484,11 +585,14 @@ function onEvent(ev) {
     case "response.done": {
       if (S.replyText) log(`${esc(live.title || SLUG)}: ${esc(S.replyText)}`);
       S.responding = false; S.lastActivity = performance.now();
+      talk?.said(S.replyText, S.moves || []);
+      S.moves = [];
       const calls = S.calls.splice(0);
       const end = calls.find((c) => c.name === "end_visit");
       if (end) endVisit(end, S.replyText);
       else if (calls.length) answerCalls(calls);
       else if (S.cardTold === 0) S.cardTold = performance.now();   // the story about the card is told
+      if (!end && !calls.length && S.replyQueued && talk) reply();  // they spoke while she did: answer now
       break;
     }
     case "error":
@@ -507,7 +611,7 @@ function connectAgent() {
     S.ready = false; S.responding = false;
     S.fails = (S.fails || 0) + 1;
     log("agent disconnected, retrying in 3 s", true);
-    if (S.fails >= 2 && !S.offline) { S.offline = true; hint(live.offline_note || `${live.title || SLUG} can't talk right now. Please come back a little later.`); }
+    if (S.fails >= 2 && !S.offline) { S.offline = true; hint((S.lang === S.langs[0] && live.offline_note) || ui().offline(live.title || SLUG)); }
     setTimeout(connectAgent, 3000);
   };
 }
@@ -523,7 +627,7 @@ async function start() {
   await enterStage();
 }
 
-window.liveApp = { S, onEvent, get player() { return player; } };   // for tests and the console
+window.liveApp = { S, onEvent, get player() { return player; }, get talk() { return talk; }, instructions };   // for tests and the console
 
 // ------------------------------------------------------------------------------------------------ go
 const ready = SLUG ? character().catch((e) => { hint(`could not load ${SLUG}: ${e.message}`); throw e; }) : picker();
