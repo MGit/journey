@@ -37,7 +37,7 @@
   /* a phone held upright: the stage fills the height (the character big, the sides cropped) and the card is shown
      large in front of the character's robes, its face kept clear */
   @media (max-aspect-ratio: 4 / 5) {
-    #frame { width: min(177.78svh, 300vw); }
+    #frame { width: min(151svh, 255vw); }   /* 15% under the full height: wide gestures (open arms) stay on screen */
     #plate { top: 50%; bottom: auto; height: 100svh; transform: translateY(-50%); }   /* the plate fills the screen's height */
     #cardhost { left: 0; top: 0; width: 100vw; height: 100svh; aspect-ratio: auto; transform: none; }
     .card-box { top: auto !important; bottom: 6svh !important; left: 22vw !important; right: auto !important; width: 56vw !important; }
