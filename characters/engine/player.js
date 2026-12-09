@@ -16,6 +16,11 @@ import { Spring } from "./mouth.js";
 // the character speaks and returns to rest when it stops, so the sway accelerates and settles instead of stepping.
 // A transition with "cut": true switches poses at once (no clip).
 //
+// Keyed clips (characters on chroma green; the live build, tools/studio/sprite/clips.py): a transition with "alpha"
+// {box, frame} is an mp4 with the premultiplied colour on top and the alpha below, drawn through WebGL into a canvas
+// over the frame's box. With "still_over" [y0, y1] (frame px) the still stays on screen above y0 (faded out by y1) and
+// keeps its face and sway, so a clip that only moves the lower body (a smoke tail) can play while the character talks.
+//
 // Idle states show their still; "hover" bobs it up and down (amplitude = fraction of the frame height). A clip
 // starts with the bob eased back to its centre, so the clip's first frame meets the still. Auto transitions (loops
 // with trigger "auto") play by themselves every every_s seconds. A piece with no asset yet is simulated: a card
@@ -50,6 +55,7 @@ export class SpritePlayer {
     this.nextSway = 0;
     this.lastFrame = performance.now();
     this.nextBlink = performance.now() + 2500;
+    this.overStill = null;     // [y0, y1] while a clip plays under the still (its "still_over")
     this.setGraph(graph);
     this._frame = this._frame.bind(this);
     requestAnimationFrame(this._frame);
@@ -153,6 +159,9 @@ export class SpritePlayer {
     this.cur = next || null;
     this.card.style.display = "none";
     this.video.style.visibility = "hidden";
+    if (this.keyed) this.keyed.canvas.style.visibility = "hidden";
+    this.overStill = null;
+    for (const p of Object.values(this.imgs)) p.style.maskImage = p.style.webkitMaskImage = "";
     if (!s.empty && !s.asset) this._card(s.label, "no pose yet");
   }
 
@@ -210,6 +219,7 @@ export class SpritePlayer {
         finished = true;
         v.onended = v.onerror = v.oncanplay = v.ontimeupdate = v.onseeked = null;
         v.pause();
+        this.keyedClip = null;
         this.bar.style.width = "0";
         done();
       };
@@ -218,8 +228,15 @@ export class SpritePlayer {
         // the video replaces the still only once its first frame is on screen (no blank frame in between)
         const swap = () => {
           if (finished) return;
-          v.style.visibility = "visible";
-          if (this.cur) this.cur.style.visibility = "hidden";
+          if (t.alpha) {
+            this._drawKeyed(t);
+            this.keyed.canvas.style.visibility = "visible";
+            if (t.still_over && this.cur) this._maskStill(t);
+            else if (this.cur) this.cur.style.visibility = "hidden";
+          } else {
+            v.style.visibility = "visible";
+            if (this.cur) this.cur.style.visibility = "hidden";
+          }
           this.card.style.display = "none";
         };
         if (v.requestVideoFrameCallback) v.requestVideoFrameCallback(swap); else v.addEventListener("playing", swap, { once: true });
@@ -233,10 +250,72 @@ export class SpritePlayer {
       v.ontimeupdate = span ? () => { if (v.currentTime >= span[1]) { v.ontimeupdate = null; finish(); } } : null;
       v.onended = finish;
       v.onerror = () => { this._card(t.label, "clip failed to load"); setTimeout(finish, 1200); };
+      if (t.alpha) this._keyedSetup(t);
       v.src = this.url(t.asset);
       v.load();
       this._progress = () => span ? (v.currentTime - span[0]) / (span[1] - span[0]) : (v.duration ? v.currentTime / v.duration : 0);
     });
+  }
+
+  // ------------------------------------------------------------------ keyed clips (colour over alpha, WebGL)
+  _keyedSetup(t) {
+    if (!this.keyed) {
+      const canvas = Object.assign(document.createElement("canvas"), { className: "keyed" });
+      Object.assign(canvas.style, { position: "absolute", visibility: "hidden", pointerEvents: "none" });
+      this.stage.prepend(canvas);                       // under the stills: a still_over clip shows below the still
+      const gl = canvas.getContext("webgl", { premultipliedAlpha: true, alpha: true, antialias: false });
+      const sh = (type, src) => { const o = gl.createShader(type); gl.shaderSource(o, src); gl.compileShader(o); return o; };
+      const prog = gl.createProgram();
+      gl.attachShader(prog, sh(gl.VERTEX_SHADER, "attribute vec2 p; varying vec2 uv; void main(){ uv = vec2(p.x, -p.y) * 0.5 + 0.5; gl_Position = vec4(p, 0, 1); }"));
+      gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, "precision mediump float; varying vec2 uv; uniform sampler2D v;" +
+        "void main(){ vec3 c = texture2D(v, vec2(uv.x, uv.y * 0.5)).rgb; float a = texture2D(v, vec2(uv.x, 0.5 + uv.y * 0.5)).r;" +
+        " gl_FragColor = vec4(min(c, vec3(a)), a); }"));
+      gl.linkProgram(prog);
+      gl.useProgram(prog);
+      gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+      gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 1, -1, -1, 1, 1, 1]), gl.STATIC_DRAW);
+      const loc = gl.getAttribLocation(prog, "p");
+      gl.enableVertexAttribArray(loc);
+      gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+      gl.bindTexture(gl.TEXTURE_2D, gl.createTexture());
+      for (const [k, val] of [[gl.TEXTURE_MIN_FILTER, gl.LINEAR], [gl.TEXTURE_MAG_FILTER, gl.LINEAR],
+                              [gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE], [gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE]])
+        gl.texParameteri(gl.TEXTURE_2D, k, val);
+      this.keyed = { canvas, gl };
+    }
+    const [, , w, h] = t.alpha.box;
+    Object.assign(this.keyed.canvas, { width: w, height: h });
+    this.keyed.gl.viewport(0, 0, w, h);
+    this.keyedClip = t;
+    this._placeKeyed(t);
+  }
+
+  _fit(frame) {
+    // the frame's displayed rect in the stage (object-fit: contain, as the stills)
+    const [W, H] = frame, cw = this.stage.clientWidth, ch = this.stage.clientHeight;
+    const k = Math.min(cw / W, ch / H);
+    return { k, ox: (cw - W * k) / 2, oy: (ch - H * k) / 2 };
+  }
+
+  _placeKeyed(t) {
+    const { k, ox, oy } = this._fit(t.alpha.frame), [x, y, w, h] = t.alpha.box;
+    Object.assign(this.keyed.canvas.style, { left: `${ox + x * k}px`, top: `${oy + y * k}px`, width: `${w * k}px`, height: `${h * k}px` });
+  }
+
+  _drawKeyed(t) {
+    const v = this.video, gl = this.keyed?.gl;
+    if (!gl || v.readyState < 2) return;
+    this._placeKeyed(t);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGB, gl.RGB, gl.UNSIGNED_BYTE, v);
+    gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
+  }
+
+  _maskStill(t) {
+    // the still shows above y0 and fades out by y1 (frame px), in the pose box's own pixels
+    const { k, oy } = this._fit(t.alpha.frame), ch = this.cur.clientHeight || 1;
+    const [y0, y1] = t.still_over, a = ((oy + y0 * k) / ch) * 100, b = ((oy + y1 * k) / ch) * 100;
+    this.cur.style.maskImage = this.cur.style.webkitMaskImage = `linear-gradient(to bottom, #000 ${a.toFixed(2)}%, transparent ${b.toFixed(2)}%)`;
+    this.overStill = t.still_over;
   }
 
   _layoutFace(face) {
@@ -274,7 +353,7 @@ export class SpritePlayer {
     }
     let bend = "";
     const face = this.faces[this.state];
-    if (face && this.cur && !this.busy) {
+    if (face && this.cur && (!this.busy || this.overStill)) {
       this._layoutFace(face);
       // the sway: PD springs chasing targets; while speaking the tilt target wanders (a new one every 0.5-1.3 s) and
       // the squash follows how open the mouth is (a nod on the stressed syllables); when quiet both go to rest
@@ -301,6 +380,7 @@ export class SpritePlayer {
       }
     }
     if (this.cur) this.cur.style.transform = (y ? `translateY(${y.toFixed(2)}px)` : "") + bend;
+    if (this.busy && this.keyedClip) this._drawKeyed(this.keyedClip);
     if (this.busy && this._progress) this.bar.style.width = `${(this._progress() * 100).toFixed(1)}%`;
     requestAnimationFrame(this._frame);
   }

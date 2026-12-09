@@ -255,7 +255,198 @@
    "asset": null,
    "cut": true,
    "group": "talk_cut"
+  },
+  "idle_smoke": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Smoke tail swirl (fluid-tail test: the tail's motion only)",
+   "brief": "only the violet smoke tail below her waist moves: the smoke swirls and ripples slowly like drifting genie smoke, its curls rolling and unfurling downward and curling back at the tip, a few small wisps peeling off the edges and fading. Her head, face, hair, shoulders, arms, hands, shawl and the robe above the waist stay completely still and do not move at all; the mouth stays closed in the same soft smile and the eyes keep looking at the viewer",
+   "duration_s": 5,
+   "trigger": "auto",
+   "asset": "clips/idle_smoke.mp4",
+   "group": "fidget",
+   "every_s": [
+    6,
+    16
+   ],
+   "still_over": [
+    700,
+    735
+   ],
+   "clip_top": 600,
+   "alpha": {
+    "box": [
+     738,
+     664,
+     466,
+     416
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
+  },
+  "idle_smoke_billow": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Smoke tail billow (fluid-tail test: the tail's motion only)",
+   "brief": "only the violet smoke tail below her waist moves: the smoke billows out fuller and wider, its curls swelling and rolling outward to both sides like a slow puff of genie smoke, then gathering back in and settling into the same shape. Her head, face, hair, shoulders, arms, hands, shawl and the robe above the waist stay completely still and do not move at all; the mouth stays closed in the same soft smile and the eyes keep looking at the viewer",
+   "duration_s": 5,
+   "trigger": "auto",
+   "asset": "clips/idle_smoke_billow.mp4",
+   "group": "fidget",
+   "every_s": [
+    6,
+    16
+   ],
+   "still_over": [
+    700,
+    735
+   ],
+   "clip_top": 600,
+   "alpha": {
+    "box": [
+     504,
+     648,
+     698,
+     432
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
+  },
+  "idle_smoke_drift": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Smoke tail slow drift (fluid-tail test: the tail's motion only)",
+   "brief": "only the violet smoke tail below her waist moves: the smoke drifts very slowly and calmly, long soft curls stretching downward and swaying gently like seaweed in a slow current, the tip lazily curling and uncurling. Her head, face, hair, shoulders, arms, hands, shawl and the robe above the waist stay completely still and do not move at all; the mouth stays closed in the same soft smile and the eyes keep looking at the viewer",
+   "duration_s": 5,
+   "trigger": "auto",
+   "asset": "clips/idle_smoke_drift.mp4",
+   "group": "fidget",
+   "every_s": [
+    6,
+    16
+   ],
+   "still_over": [
+    700,
+    735
+   ],
+   "clip_top": 600,
+   "alpha": {
+    "box": [
+     764,
+     678,
+     474,
+     398
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
+  },
+  "idle_smoke_swish": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Smoke tail swish (fluid-tail test: the tail's motion only)",
+   "brief": "only the violet smoke tail below her waist moves: the end of the smoke tail swishes to one side and back like a cat's tail, the tip flicking up and curling over, a few small wisps flung off the tip and fading, then the tail settles back to the middle. Her head, face, hair, shoulders, arms, hands, shawl and the robe above the waist stay completely still and do not move at all; the mouth stays closed in the same soft smile and the eyes keep looking at the viewer",
+   "duration_s": 5,
+   "trigger": "auto",
+   "asset": "clips/idle_smoke_swish.mp4",
+   "group": "fidget",
+   "every_s": [
+    6,
+    16
+   ],
+   "still_over": [
+    700,
+    735
+   ],
+   "clip_top": 600,
+   "alpha": {
+    "box": [
+     582,
+     646,
+     604,
+     434
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
+  },
+  "idle_smoke_curl": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Smoke tail tight curl (fluid-tail test: the tail's motion only)",
+   "brief": "only the violet smoke tail below her waist moves: the tip of the smoke tail rolls up into a tight spiral curl and unrolls again, and small curls form and unfurl one after another along the edges of the tail, like ripples of smoke. Her head, face, hair, shoulders, arms, hands, shawl and the robe above the waist stay completely still and do not move at all; the mouth stays closed in the same soft smile and the eyes keep looking at the viewer",
+   "duration_s": 5,
+   "trigger": "auto",
+   "asset": "clips/idle_smoke_curl.mp4",
+   "group": "fidget",
+   "every_s": [
+    6,
+    16
+   ],
+   "still_over": [
+    700,
+    735
+   ],
+   "clip_top": 600,
+   "alpha": {
+    "box": [
+     670,
+     668,
+     548,
+     412
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
   }
  },
- "spans": {}
+ "spans": {
+  "idle_smoke": [
+   2.213,
+   4.703
+  ],
+  "idle_smoke_billow": [
+   0.713,
+   4.495
+  ],
+  "idle_smoke_drift": [
+   0.63,
+   4.578
+  ],
+  "idle_smoke_swish": [
+   0.963,
+   4.662
+  ],
+  "idle_smoke_curl": [
+   0.672,
+   4.578
+  ]
+ }
 }
