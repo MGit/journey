@@ -1,0 +1,261 @@
+{
+ "schema": 1,
+ "frame": {
+  "width": 1920,
+  "height": 1080
+ },
+ "start": "idle",
+ "base": "idle",
+ "states": {
+  "idle": {
+   "label": "Floating idle, centre",
+   "brief": "front view, floating upright facing the viewer, relaxed and friendly, both hands loosely in front of her at waist height with the palms a little open and the hands well below the chin, the wide sleeves hanging; the mouth closed in a soft warm smile, the eyes open looking at the viewer; the smoke tail curls below her",
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "idle": {
+    "motion": "hover",
+    "amplitude": 0.012,
+    "period_s": 3.6
+   },
+   "asset": "states/idle.webp",
+   "layout": [
+    0.5,
+    0.5
+   ],
+   "placement": "She floats centred horizontally, the top of her hair bun at about 12 % from the top of the frame and the tip of her smoke tail at about 92 %, with even green space on both sides.",
+   "face": "face/idle/face.json",
+   "talk_bend": {
+    "origin": [
+     0.5,
+     0.9
+    ],
+    "scale": 0.5
+   }
+  },
+  "open_arms": {
+   "label": "Talking: arms open",
+   "brief": "both arms opened out wide to the sides at waist height, palms up and open, a warm welcoming gesture, the wide sleeves hanging from the forearms. The head, face, hair, neck, shawl and the whole body stay exactly as in image 1, at exactly the same position and size; only the arms and hands move. The hands stay below the chin and never cover the face. The mouth stays closed in the same soft smile.",
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "idle": {
+    "motion": "hover",
+    "amplitude": 0.012,
+    "period_s": 3.6
+   },
+   "asset": "states/open_arms.webp",
+   "placement": "She floats centred horizontally, the top of her hair bun at about 12 % from the top of the frame and the tip of her smoke tail at about 92 %, with even green space on both sides.",
+   "reference": "idle",
+   "group": "talk_pose",
+   "talk_bend": {
+    "origin": [
+     0.5,
+     0.9
+    ],
+    "scale": 0.5
+   },
+   "layout": [
+    0.25,
+    0.75
+   ],
+   "face": "face/open_arms/face.json"
+  },
+  "crystal": {
+   "label": "Talking: hands over a crystal ball",
+   "brief": "both hands raised in front of her at chest height, the palms facing each other and curved around an invisible crystal ball about the size of a melon, the fingers spread, as if reading the future. The head, face, hair, neck, shawl and the whole body stay exactly as in image 1, at exactly the same position and size; only the arms and hands move. The hands stay below the chin and never cover the face. The mouth stays closed in the same soft smile.",
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "idle": {
+    "motion": "hover",
+    "amplitude": 0.012,
+    "period_s": 3.6
+   },
+   "asset": "states/crystal.webp",
+   "placement": "She floats centred horizontally, the top of her hair bun at about 12 % from the top of the frame and the tip of her smoke tail at about 92 %, with even green space on both sides.",
+   "reference": "idle",
+   "group": "talk_pose_off",
+   "talk_bend": {
+    "origin": [
+     0.5,
+     0.9
+    ],
+    "scale": 0.5
+   },
+   "layout": [
+    0.5,
+    0.78
+   ],
+   "face": "face/crystal/face.json",
+   "note": "out of the talk rotation (author, 2026-12-09: a crystal ball doesn't always make sense); group talk_pose puts it back"
+  },
+  "finger_up": {
+   "label": "Talking: a knowing finger",
+   "brief": "her right hand (on the left of the picture) raised to shoulder height with the index finger pointing up, a wise knowing gesture, the other hand resting at her waist. The head, face, hair, neck, shawl and the whole body stay exactly as in image 1, at exactly the same position and size; only the arms and hands move. The hands stay below the chin and never cover the face. The mouth stays closed in the same soft smile.",
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "idle": {
+    "motion": "hover",
+    "amplitude": 0.012,
+    "period_s": 3.6
+   },
+   "asset": "states/finger_up.webp",
+   "placement": "She floats centred horizontally, the top of her hair bun at about 12 % from the top of the frame and the tip of her smoke tail at about 92 %, with even green space on both sides.",
+   "reference": "idle",
+   "group": "talk_pose",
+   "talk_bend": {
+    "origin": [
+     0.5,
+     0.9
+    ],
+    "scale": 0.5
+   },
+   "layout": [
+    0.75,
+    0.75
+   ],
+   "face": "face/finger_up/face.json"
+  }
+ },
+ "transitions": {
+  "idle_to_open_arms": {
+   "from": "idle",
+   "to": "open_arms",
+   "label": "cut idle -> open_arms",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "open_arms_to_idle": {
+   "from": "open_arms",
+   "to": "idle",
+   "label": "cut open_arms -> idle",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "open_arms_to_crystal": {
+   "from": "open_arms",
+   "to": "crystal",
+   "label": "cut open_arms -> crystal",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "open_arms_to_finger_up": {
+   "from": "open_arms",
+   "to": "finger_up",
+   "label": "cut open_arms -> finger_up",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "idle_to_crystal": {
+   "from": "idle",
+   "to": "crystal",
+   "label": "cut idle -> crystal",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "crystal_to_idle": {
+   "from": "crystal",
+   "to": "idle",
+   "label": "cut crystal -> idle",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "crystal_to_open_arms": {
+   "from": "crystal",
+   "to": "open_arms",
+   "label": "cut crystal -> open_arms",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "crystal_to_finger_up": {
+   "from": "crystal",
+   "to": "finger_up",
+   "label": "cut crystal -> finger_up",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "idle_to_finger_up": {
+   "from": "idle",
+   "to": "finger_up",
+   "label": "cut idle -> finger_up",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "finger_up_to_idle": {
+   "from": "finger_up",
+   "to": "idle",
+   "label": "cut finger_up -> idle",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "finger_up_to_open_arms": {
+   "from": "finger_up",
+   "to": "open_arms",
+   "label": "cut finger_up -> open_arms",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "finger_up_to_crystal": {
+   "from": "finger_up",
+   "to": "crystal",
+   "label": "cut finger_up -> crystal",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  }
+ },
+ "spans": {}
+}

@@ -3,531 +3,79 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pearls of Wisdom · Martin Guay, PhD</title>
-<meta name="description" content="Pearls of Wisdom: Daily Reflections on Old Wisdom and Modern Science, by Martin Guay, PhD. One page a day. One old idea, tested by what we know today.">
-<!--OG-->
-<meta property="og:type" content="book">
-<meta property="og:title" content="Pearls of Wisdom">
-<meta property="og:description" content="Daily Reflections on Old Wisdom and Modern Science, by Martin Guay, PhD.">
-<meta property="og:image" content="https://zencreation.org/img/01_christmas_couch_h.jpg">
+<title>Zen Creation</title>
+<meta name="description" content="Zen Creation: Pearls of Wisdom, the book, and characters you can talk to.">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Zen Creation">
+<meta property="og:description" content="Pearls of Wisdom, the book, and characters you can talk to.">
+<meta property="og:image" content="https://zencreation.org/img/cover.jpg">
 <meta property="og:url" content="https://zencreation.org/">
-<meta name="twitter:card" content="summary_large_image">
-<!--/OG-->
 <meta name="theme-color" content="#E9E1D1" media="(prefers-color-scheme: light)">
 <meta name="theme-color" content="#1E1A16" media="(prefers-color-scheme: dark)">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23E9E1D1'/%3E%3Cpath d='M3 22 C 10 24, 14 12, 21 15' fill='none' stroke='%23A0553A' stroke-width='1.6' stroke-linecap='round'/%3E%3Ccircle cx='24' cy='14' r='3.4' fill='%23F7F3EA' stroke='%23A0553A' stroke-width='1.4'/%3E%3C/svg%3E">
-<script>
-  // Device detection, before the page paints: phones get the mobile layout (vertical photos, swipe rows,
-  // a floating button); everything else gets the desktop layout. Window width still adjusts the columns.
-  (function () {
-    var d = document.documentElement, ua = navigator.userAgent || '';
-    var hint = navigator.userAgentData && navigator.userAgentData.mobile;
-    var coarse = window.matchMedia && matchMedia('(pointer: coarse)').matches;
-    var shortSide = Math.min(screen.width || 9999, screen.height || 9999);
-    var mobile = hint === true || /iPhone|iPod|Android.+Mobile|Windows Phone|IEMobile|Mobile Safari/i.test(ua) || (coarse && shortSide < 600);
-    d.setAttribute('data-device', mobile ? 'mobile' : 'desktop');
-  })();
-</script>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23E9E1D1'/%3E%3Ccircle cx='21' cy='15' r='4' fill='%23A0553A'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
-/* The book's own cover (The Path) carried onto the page: oat paper, ink, one clay line that ends in a pearl.
-   Desktop: text beside the cover, three pages side by side, a photo grid with a lightbox.
-   Mobile: cover first, swipe rows for pages and photos, vertical photos, a floating button. */
+/* The landing page: two doors, the book and the characters, on the book's oat paper. */
 :root {
-  --paper: #E9E1D1;
-  --paper-2: #F3EEE4;
-  --ink: #3A332C;
-  --quiet: #7D7064;
-  --clay: #A0553A;
-  --on-clay: #FBF7F0;
-  --rule: #CFC4B1;
-  --pearl: #F7F3EA;
-  --shadow: 40 30 20;
+  --paper: #E9E1D1; --paper-2: #F3EEE4; --ink: #3A332C; --quiet: #7D7064; --clay: #A0553A; --rule: #CFC4B1;
+  --shadow: 40 30 20; --night: #1b1430;
   --display: "Libre Baskerville", "Baskerville", Georgia, serif;
   --body: "Source Serif 4", "Iowan Old Style", Georgia, serif;
-  --measure: 62ch;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #1E1A16; --paper-2: #29241F; --ink: #ECE4D6; --quiet: #ADA090; --clay: #D58463; --on-clay: #1E1A16;
-    --rule: #463D34; --pearl: #F2EDE3; --shadow: 0 0 0; color-scheme: dark;
-  }
+  :root { --paper: #1E1A16; --paper-2: #29241F; --ink: #ECE4D6; --quiet: #ADA090; --clay: #D58463; --rule: #463D34;
+          --shadow: 0 0 0; color-scheme: dark; }
 }
-
 * { box-sizing: border-box; }
-html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
-@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
-body {
-  margin: 0; background: var(--paper); color: var(--ink);
-  font-family: var(--body); font-size: 1.0625rem; line-height: 1.6;
-  -webkit-font-smoothing: antialiased; overflow-x: hidden;
+html, body { margin: 0; min-height: 100%; background: var(--paper); color: var(--ink); font: 18px/1.5 var(--body); }
+main { min-height: 100svh; display: grid; place-content: center; gap: clamp(28px, 5vh, 56px); padding: 6vh 5vw; text-align: center; }
+header .label { font: 600 13px/1 var(--body); letter-spacing: .18em; text-transform: uppercase; color: var(--quiet); }
+h1 { margin: 14px 0 0; font: 400 clamp(28px, 4.4vw, 48px)/1.15 var(--display); }
+.doors { display: flex; gap: clamp(20px, 4vw, 56px); justify-content: center; flex-wrap: wrap; }
+.door { width: clamp(220px, 28vw, 340px); color: inherit; text-decoration: none; display: block; }
+.door figure { position: relative; margin: 0; aspect-ratio: 3 / 4; border-radius: 14px; overflow: hidden; display: grid; place-items: center;
+  box-shadow: 0 1px 0 var(--rule), 0 18px 40px rgb(var(--shadow) / .22); transition: transform .25s ease, box-shadow .25s ease; }
+.door img { display: block; }
+.door.book figure { background: var(--paper-2); }
+.door.book img { position: absolute; inset: 0; margin: auto; height: 84%; width: auto; max-width: 82%; object-fit: contain; box-shadow: 0 10px 26px rgb(var(--shadow) / .3); border-radius: 2px; }
+.door.characters figure { background: var(--night); }
+.door.characters img { width: 100%; height: 100%; object-fit: cover; }
+.door b { display: block; margin-top: 18px; font: 400 clamp(20px, 2vw, 25px)/1.2 var(--display); }
+.door span { display: block; margin-top: 6px; color: var(--quiet); font-size: 16px; }
+.door:hover figure, .door:focus-visible figure { transform: translateY(-6px); box-shadow: 0 1px 0 var(--rule), 0 26px 50px rgb(var(--shadow) / .3); }
+.door:focus-visible { outline: none; }
+.door:focus-visible b { color: var(--clay); }
+footer { color: var(--quiet); font-size: 14px; }
+@media (max-width: 560px) {
+  .doors { flex-wrap: nowrap; gap: 14px; }
+  .door { width: 44vw; }
+  .door b { margin-top: 12px; }
+  .door span { font-size: 14px; }
 }
-img { display: block; max-width: 100%; height: auto; }
-a { color: inherit; }
-[hidden] { display: none !important; }
-:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; border-radius: 2px; }
-
-.wrap {
-  max-width: 72rem; margin: 0 auto;
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
-}
-@media (min-width: 720px) { .wrap { padding-left: max(32px, env(safe-area-inset-left, 0px)); padding-right: max(32px, env(safe-area-inset-right, 0px)); } }
-
-.label { font-family: var(--display); font-size: .72rem; letter-spacing: .16em; text-transform: uppercase; color: var(--quiet); }
-h1, h2, h3 { font-family: var(--display); font-weight: 400; text-wrap: balance; margin: 0; }
-h2 { font-size: clamp(1.6rem, 1.2rem + 1.6vw, 2.3rem); line-height: 1.2; }
-p { margin: 0; }
-
-/* Masthead */
-.top { display: flex; flex-wrap: wrap; gap: .5rem 1.5rem; align-items: baseline; justify-content: space-between; padding-block: max(1.25rem, env(safe-area-inset-top, 0px)) 1.25rem; }
-.top nav { display: flex; flex-wrap: wrap; gap: .25rem 1.25rem; }
-.top nav a { text-decoration: none; font-size: .95rem; color: var(--quiet); }
-.top nav a:hover { color: var(--clay); }
-
-/* Hero */
-.hero { display: grid; gap: 2.5rem; align-items: center; padding-block: 1.5rem 0; }
-@media (min-width: 860px) { .hero { grid-template-columns: minmax(0, 1.15fr) minmax(0, .85fr); gap: 4rem; padding-block: 3rem 0; } }
-.hero-text { display: grid; gap: 1.1rem; min-width: 0; }
-.hero h1 { font-size: clamp(2.6rem, 1.6rem + 4.6vw, 4.6rem); line-height: 1.02; letter-spacing: -.01em; }
-.hero h1 em { display: block; }
-.subtitle { font-family: var(--display); font-style: italic; font-size: clamp(1.05rem, .95rem + .5vw, 1.3rem); color: var(--quiet); }
-.byline { font-family: var(--display); font-size: .85rem; letter-spacing: .18em; text-transform: uppercase; }
-.lead { font-family: var(--display); font-style: italic; font-size: 1.15rem; line-height: 1.5; margin-top: .6rem; }
-.blurb { max-width: var(--measure); }
-.close { font-weight: 600; }
-.actions { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: center; margin-top: .5rem; }
-.btn {
-  display: inline-flex; align-items: center; gap: .5rem; text-decoration: none; font-family: var(--display); font-size: .95rem;
-  padding: .75rem 1.3rem; border: 1px solid var(--ink); border-radius: 999px; transition: background .2s, color .2s;
-}
-.btn:hover { background: var(--ink); color: var(--paper); }
-.btn.buy, .btn.filled { background: var(--clay); border-color: var(--clay); color: var(--on-clay); }
-.btn.buy:hover, .btn.filled:hover { background: var(--ink); border-color: var(--ink); color: var(--paper); }
-.avail { font-size: .95rem; color: var(--quiet); }
-.cover { justify-self: center; width: min(100%, 360px); }
-.cover img {
-  width: 100%; aspect-ratio: 1650 / 2550; object-fit: cover; border-radius: 2px 4px 4px 2px;
-  box-shadow: 0 1px 2px rgb(var(--shadow) / .2), 0 18px 40px -12px rgb(var(--shadow) / .45);
-}
-.edition { margin-top: 1rem; text-align: center; font-size: .85rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
-
-/* The path: one line that walks in and ends at a pearl, as on the cover */
-.path { display: block; width: 100%; height: auto; margin-block: 2.5rem 0; overflow: visible; }
-.path .line { fill: none; stroke: var(--clay); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1400; stroke-dashoffset: 0; }
-.path .pearl { fill: var(--pearl); stroke: var(--clay); stroke-width: 1.2; }
-@media (prefers-reduced-motion: no-preference) {
-  .path .line { animation: walk 2.4s cubic-bezier(.45, .05, .2, 1) both; }
-}
-@keyframes walk { from { stroke-dashoffset: 1400; } }
-
-/* Full-bleed photo */
-.bleed { margin: 3rem 0 0; }
-.bleed img { width: 100%; max-height: 82vh; object-fit: cover; }
-.bleed figcaption { padding-block: .75rem 0; font-size: .9rem; color: var(--quiet); font-style: italic; }
-
-section { padding-block: 4.5rem 0; }
-.intro { display: grid; gap: .9rem; max-width: var(--measure); margin-bottom: 2.5rem; }
-.swipe-hint { display: none; }
-
-/* Sample pages at Digest 5.5 × 8.5 */
-.pages { display: grid; gap: 2rem; }
-@media (min-width: 760px) { .pages { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
-@media (min-width: 1080px) { .pages { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-.sample { display: grid; grid-template-rows: 1fr auto; gap: .9rem; min-width: 0; }
-.page {
-  min-height: 34rem; background: var(--paper-2); color: var(--ink);
-  padding: 2.1rem 1.8rem 1.4rem; display: flex; flex-direction: column; gap: .8rem;
-  box-shadow: 0 1px 2px rgb(var(--shadow) / .12), 0 10px 24px -14px rgb(var(--shadow) / .4);
-  font-size: .96rem; line-height: 1.55;
-}
-.page .theme { text-align: center; margin-bottom: .3rem; }
-.ep { text-align: center; display: grid; gap: .35rem; padding-inline: .4rem; margin-bottom: .6rem; }
-.ep .words { font-size: 1.02rem; line-height: 1.45; }
-.ep.own .words { font-style: italic; }
-.ep .by { font-family: var(--display); font-size: .78rem; letter-spacing: .08em; }
-.ep .by i { font-family: var(--body); letter-spacing: 0; font-size: .95rem; }
-.ep .src { font-size: .8rem; font-style: italic; color: var(--quiet); line-height: 1.35; }
-.page .body { display: grid; gap: .55rem; }
-.page .body p { text-indent: 1.2em; hyphens: auto; }
-.page .body p:first-child { text-indent: 0; }
-.page sup { font-size: .68em; line-height: 0; margin-left: .08em; }
-.page sup a { color: var(--clay); text-decoration: none; padding: 0 .1em; }
-.page sup a:hover, .page sup a:focus-visible { text-decoration: underline; }
-.refs { margin-top: auto; padding-top: .7rem; border-top: 1px solid var(--rule); font-size: .76rem; line-height: 1.45; color: var(--quiet); }
-.refs .label { font-size: .64rem; margin-bottom: .3rem; }
-.refs ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
-.refs li { scroll-margin-top: 6rem; }
-.refs li:target { color: var(--ink); }
-.refs .mark { color: var(--clay); margin-right: .45em; text-decoration: none; font-variant-numeric: tabular-nums; }
-.refs span.mark { font-style: italic; }
-.refs + .folio { margin-top: 0; }
-.page .folio { margin-top: auto; padding-top: .8rem; text-align: center; font-size: .82rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
-.note { display: flex; gap: .7rem; align-items: baseline; font-size: .93rem; color: var(--quiet); }
-.note::before { content: ""; flex: none; width: .55rem; height: .55rem; border-radius: 50%; background: var(--pearl); border: 1px solid var(--clay); transform: translateY(-1px); }
-
-/* Contents */
-.contents { display: grid; gap: 3rem; }
-@media (min-width: 860px) { .contents { grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 4rem; } }
-.toc { list-style: none; margin: 0; padding: 0; column-gap: 3rem; font-variant-numeric: tabular-nums; }
-@media (min-width: 640px) { .toc { columns: 2; } }
-.toc li { display: flex; align-items: baseline; gap: .5rem; break-inside: avoid; padding-block: .42rem; }
-.toc .name { min-width: 0; }
-.toc .dots { flex: 1; border-bottom: 1px dotted var(--rule); transform: translateY(-.3em); min-width: 1rem; }
-.toc .pp { color: var(--quiet); font-size: .9rem; white-space: nowrap; }
-.toc-foot { margin-top: 1.5rem; font-size: .93rem; color: var(--quiet); max-width: var(--measure); }
-
-/* Pull quote with photo */
-.daily { display: grid; gap: 2.5rem; align-items: center; }
-@media (min-width: 860px) { .daily { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 4rem; } }
-.daily img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; }
-.daily blockquote { margin: 0; display: grid; gap: 1.2rem; }
-.daily blockquote p { font-family: var(--display); font-size: clamp(1.15rem, 1rem + .7vw, 1.45rem); line-height: 1.55; }
-.daily blockquote p.last { font-style: italic; color: var(--clay); }
-
-/* Scenes */
-.scenes { display: grid; gap: 1.5rem; grid-template-columns: repeat(2, minmax(0, 1fr)); }
-@media (min-width: 1000px) { .scenes { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
-@media (max-width: 520px) { .scenes { grid-template-columns: minmax(0, 1fr); } }
-.scene { margin: 0; display: grid; gap: .55rem; min-width: 0; }
-.scene button { all: unset; cursor: zoom-in; display: block; overflow: hidden; }
-.scene button:focus-visible { outline: 2px solid var(--clay); outline-offset: 3px; }
-.scene img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: transform .6s ease; }
-.scene button:hover img { transform: scale(1.025); }
-.scene figcaption { font-size: .9rem; line-height: 1.4; }
-.scene figcaption span { display: block; color: var(--quiet); font-style: italic; }
-
-/* Lightbox (desktop) */
-dialog.lb { border: 0; padding: 0; background: transparent; max-width: min(96vw, 1800px); max-height: 96vh; }
-dialog.lb::backdrop { background: rgb(20 16 12 / .88); }
-dialog.lb img { max-width: min(96vw, 1800px); max-height: 86vh; width: auto; margin: 0 auto; }
-.lb-bar { display: flex; flex-wrap: wrap; gap: .5rem 1rem; justify-content: space-between; align-items: center; padding-block: .7rem 0; color: #EDE6DA; font-size: .95rem; }
-.lb-bar .ctl { display: flex; gap: .5rem; }
-.lb-bar button { font: inherit; color: #EDE6DA; background: transparent; border: 1px solid rgb(237 230 218 / .5); border-radius: 999px; padding: .35rem .9rem; cursor: pointer; }
-.lb-bar button:hover { background: rgb(237 230 218 / .12); }
-
-/* Author */
-.author { display: grid; gap: 1.2rem; max-width: var(--measure); }
-.author p { font-size: 1.1rem; }
-
-footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1.5rem)); }
-.foot { display: flex; flex-wrap: wrap; gap: .75rem 2rem; justify-content: space-between; border-top: 1px solid var(--rule); padding-top: 1.5rem; font-size: .88rem; color: var(--quiet); }
-
-/* ---------- Mobile layout (phones, set by device detection) ---------- */
-[data-device="mobile"] body { font-size: 1.04rem; }
-[data-device="mobile"] .top { justify-content: center; }
-[data-device="mobile"] .top nav { display: none; }
-[data-device="mobile"] .hero { grid-template-columns: minmax(0, 1fr); gap: 1.8rem; padding-block: .25rem 0; text-align: center; }
-[data-device="mobile"] .cover { order: -1; width: min(62vw, 300px); }
-[data-device="mobile"] .hero-text { justify-items: center; }
-[data-device="mobile"] .blurb { text-align: left; }
-[data-device="mobile"] .actions { justify-content: center; }
-[data-device="mobile"] .actions .btn { padding: .85rem 1.4rem; font-size: 1rem; }
-[data-device="mobile"] .path { margin-top: 2rem; }
-[data-device="mobile"] .bleed img { max-height: none; aspect-ratio: 9 / 14; }
-[data-device="mobile"] section { padding-block: 3.5rem 0; }
-[data-device="mobile"] .intro { margin-bottom: 1.5rem; }
-[data-device="mobile"] .swipe-hint { display: block; font-size: .9rem; color: var(--quiet); font-style: italic; }
-/* Swipe rows: pages and scenes scroll sideways, one item at a time */
-[data-device="mobile"] .pages,
-[data-device="mobile"] .scenes {
-  display: flex; gap: 1rem; overflow-x: auto; scroll-snap-type: x mandatory; overscroll-behavior-x: contain;
-  margin-inline: calc(-1 * max(16px, env(safe-area-inset-left, 0px)));
-  padding-inline: max(16px, env(safe-area-inset-left, 0px)); padding-bottom: .75rem;
-  scroll-padding-inline: max(16px, env(safe-area-inset-left, 0px)); scrollbar-width: none;
-}
-[data-device="mobile"] .pages::-webkit-scrollbar,
-[data-device="mobile"] .scenes::-webkit-scrollbar { display: none; }
-[data-device="mobile"] .sample { flex: 0 0 86%; scroll-snap-align: start; }
-[data-device="mobile"] .page { min-height: 30rem; padding: 1.8rem 1.4rem 1.2rem; }
-[data-device="mobile"] .scene { flex: 0 0 74%; scroll-snap-align: start; }
-[data-device="mobile"] .scene img { aspect-ratio: 9 / 16; }
-[data-device="mobile"] .scene button { cursor: default; pointer-events: none; }
-[data-device="mobile"] .toc li { padding-block: .55rem; }
-/* The Buy a Book button floats at the bottom of the screen on phones */
-[data-device="mobile"] .btn.buy {
-  position: fixed; z-index: 20; right: max(16px, env(safe-area-inset-right, 0px)); bottom: calc(14px + env(safe-area-inset-bottom, 0px));
-  box-shadow: 0 6px 18px -6px rgb(var(--shadow) / .55);
-}
-[data-device="mobile"] footer { padding-bottom: calc(6rem + env(safe-area-inset-bottom, 0px)); }
 </style>
 </head>
 <body>
-
-<div class="wrap">
-  <header class="top">
-    <span class="label"><span data-book="publisher">Zen Creation™</span></span>
-    <nav aria-label="Sections">
-      <a href="#pages">Sample pages</a>
-      <a href="#contents">Contents</a>
-      <a href="#scenes">Scenes</a>
-      <a href="#author">Author</a>
-      <a href="read/index.html">Reader's copy</a>
-    </nav>
+<main>
+  <header>
+    <span class="label">Zen Creation™</span>
+    <h1>Where would you like to go?</h1>
   </header>
-
-  <main>
-  <div class="hero">
-    <div class="hero-text">
-      <span class="label">A book of daily reflections · <span data-book="page-count">107</span> pages</span>
-      <h1>Pearls <em>of Wisdom</em></h1>
-      <p class="subtitle">Daily Reflections on Old Wisdom and Modern Science</p>
-      <p class="byline">Martin Guay, PhD</p>
-      <p class="lead">One page a day.<br>One old idea, tested by what we know today.</p>
-      <p class="blurb"><i>Pearls of Wisdom</i> gathers the advice that has carried people through hard times for thousands of years, from Seneca and Marcus Aurelius to the Bible, the French moralists and the psychologists still running their studies. Each page holds one idea, one story, and one small way to try it in your own life.</p>
-      <p class="close">Read a page in the morning. Walk it during the day.</p>
-      <!--CTA-->
-      <div class="actions">
-        <a class="btn" href="#pages">Read three pages</a>
-        <a class="btn filled" href="read/index.html">Reader's copy</a>
-        <a class="btn buy" href="mailto:lemailamartin@gmail.com?subject=Pre%20order%20request&amp;body=My%20address%20is%3A%20">Buy a Book</a>
-      </div>
-      <!--/CTA-->
-    </div>
-    <div class="cover">
-      <img src="img/cover.jpg" width="900" height="1391" alt="The front cover of Pearls of Wisdom: oat-colored paper, the title in a classic serif, and a thin red line that ends at a small pearl. Byline: Martin Guay, PhD.">
-      <p class="edition">Paperback · 5.5 × 8.5 in · 155 pages</p>
-    </div>
-  </div>
-
-  <svg class="path" viewBox="0 0 1200 80" aria-hidden="true" focusable="false">
-    <path class="line" d="M-10 58 C 160 62, 260 22, 430 34 S 700 70, 860 52 S 1060 30, 1141 45" />
-    <circle class="pearl" cx="1150" cy="46" r="7.5" />
-  </svg>
-  </main>
-</div>
-
-<figure class="bleed">
-  <img class="photo" src="img/01_christmas_couch_h.jpg" data-v="img/01_christmas_couch_v.jpg" width="1800" height="1013" loading="lazy" alt="Christmas morning: someone in plaid pajamas and wool socks is curled up on the sofa, feet on the cushions, reading Pearls of Wisdom propped on their knees, the book hiding their face. Wrapping paper and the tree around them.">
-  <div class="wrap"><figcaption>Christmas morning, feet up on the sofa.</figcaption></div>
-</figure>
-
-<div class="wrap">
-  <section id="pages" aria-labelledby="pages-h">
-    <div class="intro">
-      <span class="label">Inside the book</span>
-      <h2 id="pages-h">Each page holds a thought, and stands on its own.</h2>
-      <p>A page opens with a line of wisdom, at times an old saying, at times a modern one. Then follows a reflection that can carry you through the day. Read in order, or open the book anywhere. It's nice to scan before picking.</p>
-      <p class="swipe-hint">Swipe for the next page →</p>
-    </div>
-
-    <div class="pages">
-      <div class="sample">
-        <article class="page" data-entry="06-16" aria-label="Page 3, Joy">
-          <p class="label theme">Joy</p>
-          <div class="ep">
-            <p class="words">If there is a remedy, then what good is being unhappy? Just do it. And if there is none, then why bother?</p>
-            <p class="by"><i>adapted from</i> SHANTIDEVA</p>
-            <p class="src">Bodhicaryāvatāra 6.10, tr. L. D. Barnett, The Path of Light (1909)</p>
-          </div>
-          <div class="body">
-            <p>Shantideva, an Indian Buddhist monk of the eighth century, packs a whole philosophy into two questions. If something can be done about your trouble, why be miserable? Do it. If nothing can be done, why be miserable? It changes nothing.</p>
-            <p>The verse does not tell you to stop caring, or to pretend all is well. It only points out that the misery is the part that does no work.</p>
-            <p>Acceptance, in this sense, is not giving up. It is putting down the one thing you were carrying that was never going to help, so that both hands are free for whatever can be done.</p>
-          </div>
-          <div class="refs">
-            <p class="label">Sources</p>
-            <ol>
-              <li><span class="mark">Epigraph</span>Shantideva, Bodhicaryāvatāra 6.10, trans. L. D. Barnett, The Path of Light (John Murray, 1909)</li>
-            </ol>
-          </div>
-          <p class="folio">3</p>
-        </article>
-        <p class="note">“Adapted from” means an old text put into today's English. The original wording is printed at the back.</p>
-      </div>
-
-      <div class="sample">
-        <article class="page" data-entry="04-11" aria-label="Page 9, Optimism">
-          <p class="label theme">Optimism</p>
-          <div class="ep own">
-            <p class="words">Optimism is learned the way handwriting is: slowly, and by practicing it.</p>
-          </div>
-          <div class="body">
-            <p>Are you an optimist? Most of us answer as if it were eye color: you are or you aren't.</p>
-            <p>While there are genetic predispositions, the evidence suggests something more hopeful, and more modest. When researchers pooled the studies that tried to make people more optimistic, the exercises worked, moderately.<sup><a href="#ref-11-1" id="cite-11-1" aria-label="Source 1">1</a></sup> One of the best exercises was also the simplest: write for a few minutes daily about your life going as well as it realistically could—as if it already had.</p>
-            <p>Not a transformation, but a nudge you can give yourself, on any ordinary morning.</p>
-            <p>So the question is not whether I am an optimist or not, but rather if I have practiced it lately.</p>
-          </div>
-          <div class="refs">
-            <p class="label">Sources</p>
-            <ol>
-              <li id="ref-11-1"><a class="mark" href="#cite-11-1" aria-label="Back to the text">1</a>Malouff, J. M. and Schutte, N. S. (2017), ‘Can psychological interventions increase optimism? A meta-analysis’, <i>Journal of Positive Psychology</i> 12(6), 594–604</li>
-            </ol>
-          </div>
-          <p class="folio">9</p>
-        </article>
-        <p class="note">A line in italics with no name is the author's own.</p>
-      </div>
-
-      <div class="sample">
-        <article class="page" data-entry="05-21" aria-label="Page 77, Stuck">
-          <p class="label theme">Stuck</p>
-          <div class="ep">
-            <p class="words">“Do you ask why such flight does not help you? It is because you flee along with yourself.”</p>
-            <p class="by">SENECA</p>
-            <p class="src">Moral Letters 28.2, trans. R. M. Gummere</p>
-          </div>
-          <div class="body">
-            <p>A change of scene was supposed to lift Lucilius's gloom, and it had not. His friend, the Roman philosopher Seneca, was not surprised. You can cross the sea, he told him, and your troubles will follow, because you take yourself along.</p>
-            <p>Before you change the place, try staying in it for a while. If you stay and the itch fades, it was never about the place. If it sharpens, the place may truly be wrong.</p>
-            <p>A restlessness that follows you everywhere is about you, and that is good news, because you can work on it wherever you are. One that lifts the moment you leave the building is telling you something real about the building.</p>
-          </div>
-          <div class="refs">
-            <p class="label">Sources</p>
-            <ol>
-              <li><span class="mark">Epigraph</span>Seneca, Moral Letters 28.2, trans. Richard M. Gummere</li>
-            </ol>
-          </div>
-          <p class="folio">77</p>
-        </article>
-        <p class="note">Words in quotation marks are the original, or an old translation, exactly as printed.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="contents" aria-labelledby="contents-h">
-    <div class="contents">
-      <div class="intro">
-        <span class="label">Contents</span>
-        <h2 id="contents-h"><span data-book="theme-count">Fourteen</span> themes, from presence to character habits.</h2>
-        <p>The pages are grouped by theme. Some will speak to you right away, and others will wait for the day you need them.</p>
-      </div>
-      <div>
-        <ol class="toc">
-          <!--book:toc-->
-          <li><span class="name">Joy</span><span class="dots"></span><span class="pp">1–7</span></li>
-          <li><span class="name">Optimism</span><span class="dots"></span><span class="pp">8–17</span></li>
-          <li><span class="name">To Belong and to Stand Out</span><span class="dots"></span><span class="pp">18–25</span></li>
-          <li><span class="name">The Comparison Trap</span><span class="dots"></span><span class="pp">26–32</span></li>
-          <li><span class="name">Love, Friendship and Closeness</span><span class="dots"></span><span class="pp">33–42</span></li>
-          <li><span class="name">Your Nature: The Big Five</span><span class="dots"></span><span class="pp">43–49</span></li>
-          <li><span class="name">Character Is a Habit</span><span class="dots"></span><span class="pp">50–59</span></li>
-          <li><span class="name">Meaning</span><span class="dots"></span><span class="pp">60–66</span></li>
-          <li><span class="name">Always a Little More</span><span class="dots"></span><span class="pp">67–73</span></li>
-          <li><span class="name">Stuck</span><span class="dots"></span><span class="pp">74–80</span></li>
-          <li><span class="name">What Is in Your Control</span><span class="dots"></span><span class="pp">81–88</span></li>
-          <li><span class="name">Kindness towards Thyself</span><span class="dots"></span><span class="pp">89–98</span></li>
-          <li><span class="name">Adversity, Loss and Grief</span><span class="dots"></span><span class="pp">99–102</span></li>
-          <li><span class="name">Time and Mortality</span><span class="dots"></span><span class="pp">103–107</span></li>
-          <!--/book:toc-->
-        </ol>
-      </div>
-    </div>
-  </section>
-
-  <section aria-label="How to use the book">
-    <div class="daily">
-      <img class="photo" src="img/06_neutral_hands_h.jpg" data-v="img/06_neutral_hands_v.jpg" width="1800" height="1013" loading="lazy" alt="Hands in a cream wool sweater holding Pearls of Wisdom by a bright window.">
-      <blockquote>
-        <span class="label">From A Note on This Book</span>
-        <p>Keep this book somewhere you will see it, by the bed or next to the coffee maker. Read one page in the morning, and then try it out during the day: in a meeting, at the dinner table, stuck in traffic.</p>
-        <p class="last">Knowing the way is one thing, and walking it is another.</p>
-      </blockquote>
-    </div>
-  </section>
-
-  <section id="scenes" aria-labelledby="scenes-h">
-    <div class="intro">
-      <span class="label">Scenes</span>
-      <h2 id="scenes-h">A page fits wherever you are.</h2>
-      <p class="desk-only">Most pages take two minutes to read. Select a photo to see it larger.</p>
-      <p class="swipe-hint">Most pages take two minutes to read. Swipe through the scenes →</p>
-    </div>
-    <div class="scenes">
-      <figure class="scene" data-n="02_chalet_coffee_table">
-        <button type="button" aria-label="Enlarge: the chalet"><img class="photo" src="img/02_chalet_coffee_table_h.jpg" data-v="img/02_chalet_coffee_table_v.jpg" width="1800" height="1013" loading="lazy" alt="The book on a rough timber coffee table in a mountain chalet, with tea, glasses, a wool blanket and a fire behind."></button>
-        <figcaption>The chalet <span>A slow weekend by the fire.</span></figcaption>
-      </figure>
-      <figure class="scene" data-n="03_teacher_desk">
-        <button type="button" aria-label="Enlarge: the teacher's desk"><img class="photo" src="img/03_teacher_desk_h.jpg" data-v="img/03_teacher_desk_v.jpg" width="1800" height="1013" loading="lazy" alt="The book on a teacher's desk beside a stack of graded papers and a red pen, the empty classroom behind."></button>
-        <figcaption>The teacher's desk <span>After the last bell.</span></figcaption>
-      </figure>
-      <figure class="scene" data-n="04_dentist_waiting_room">
-        <button type="button" aria-label="Enlarge: the waiting room"><img class="photo" src="img/04_dentist_waiting_room_h.jpg" data-v="img/04_dentist_waiting_room_v.jpg" width="1800" height="1013" loading="lazy" alt="The book on a side table in a dentist's waiting room, with magazines, a snake plant and tissues."></button>
-        <figcaption>The waiting room <span>Better than last year's magazines.</span></figcaption>
-      </figure>
-      <figure class="scene" data-n="05_japan_train_table">
-        <button type="button" aria-label="Enlarge: the train"><img class="photo" src="img/05_japan_train_table_h.jpg" data-v="img/05_japan_train_table_v.jpg" width="1800" height="1013" loading="lazy" alt="The book on a train tray table in Japan, beside green tea and a wooden lunch box, rice fields passing outside."></button>
-        <figcaption>The train <span>Green tea, rice fields, one page.</span></figcaption>
-      </figure>
-      <figure class="scene" data-n="07_neutral_linen_flatlay">
-        <button type="button" aria-label="Enlarge: the morning table"><img class="photo" src="img/07_neutral_linen_flatlay_h.jpg" data-v="img/07_neutral_linen_flatlay_v.jpg" width="1800" height="1013" loading="lazy" alt="Top-down view of the book on a linen cloth with black coffee, reading glasses and a sprig of eucalyptus."></button>
-        <figcaption>The morning table <span>Next to the coffee.</span></figcaption>
-      </figure>
-      <figure class="scene" data-n="08_neutral_oak_desk">
-        <button type="button" aria-label="Enlarge: the desk"><img class="photo" src="img/08_neutral_oak_desk_h.jpg" data-v="img/08_neutral_oak_desk_v.jpg" width="1800" height="1013" loading="lazy" alt="The book on a sunlit oak desk with a mug and a pencil, leaf shadows on the wall."></button>
-        <figcaption>The desk <span>Before the workday starts.</span></figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="author" aria-labelledby="author-h">
-    <div class="author">
-      <span class="label">About the author</span>
-      <h2 id="author-h">Martin Guay, PhD</h2>
-      <p>Martin Guay, PhD, is a student of wisdom, and a teacher to whoever is curious and up for a good conversation. He follows his mind wherever it leads, always looking for the essence of what works, and why. For him, curiosity is where wisdom starts: the willingness to ask one more question, and to keep asking until the answer is simple enough to live by.</p>
-    </div>
-  </section>
-
-  <footer>
-    <div class="foot">
-      <span>Pearls of Wisdom · Published by <span data-book="publisher">Zen Creation™</span></span>
-      <span>Scene photos are generated illustrations.</span>
-    </div>
-  </footer>
-</div>
-
-<dialog class="lb" id="lb" aria-label="Photo">
-  <img id="lb-img" src="data:," alt="">
-  <div class="lb-bar">
-    <span id="lb-cap"></span>
-    <span class="ctl">
-      <button type="button" id="lb-prev" aria-label="Previous photo">←</button>
-      <button type="button" id="lb-next" aria-label="Next photo">→</button>
-      <button type="button" id="lb-close">Close</button>
-    </span>
-  </div>
-</dialog>
-
-<script>
-(() => {
-  const mobile = document.documentElement.dataset.device === 'mobile';
-
-  // Phones get the vertical photos (9:16); desktops keep the horizontal ones (16:9).
-  if (mobile) {
-    document.querySelectorAll('img.photo[data-v]').forEach((img) => {
-      img.src = img.dataset.v; img.width = 900; img.height = 1600;
-    });
-    document.querySelectorAll('.desk-only').forEach((el) => { el.hidden = true; });
-    document.querySelectorAll('.scene button').forEach((b) => { b.tabIndex = -1; });
-    return; // no lightbox on phones: the swipe row already shows the photos large
-  }
-
-  const lb = document.getElementById('lb');
-  if (!lb || typeof lb.showModal !== 'function') return;
-  const img = document.getElementById('lb-img'), cap = document.getElementById('lb-cap');
-  const scenes = [...document.querySelectorAll('.scene')];
-  let i = 0;
-  const show = (k) => {
-    i = (k + scenes.length) % scenes.length;
-    const s = scenes[i];
-    img.src = `img/${s.dataset.n}_h.jpg`;
-    img.alt = s.querySelector('img').alt;
-    cap.textContent = s.querySelector('figcaption').firstChild.textContent.trim();
-  };
-  scenes.forEach((s, k) => s.querySelector('button').addEventListener('click', () => { show(k); lb.showModal(); }));
-  document.getElementById('lb-prev').addEventListener('click', () => show(i - 1));
-  document.getElementById('lb-next').addEventListener('click', () => show(i + 1));
-  document.getElementById('lb-close').addEventListener('click', () => lb.close());
-  lb.addEventListener('click', (e) => { if (e.target === lb) lb.close(); });
-  lb.addEventListener('keydown', (e) => {
-    if (e.key === 'ArrowLeft') show(i - 1);
-    if (e.key === 'ArrowRight') show(i + 1);
-  });
-})();
-</script>
+  <nav class="doors" aria-label="Go to">
+    <a class="door book" href="book.html">
+      <figure><img src="img/cover.jpg" alt="The cover of Pearls of Wisdom"></figure>
+      <b>The book</b>
+      <span>Pearls of Wisdom: one page a day</span>
+    </a>
+    <a class="door characters" href="characters/index.html">
+      <figure><img src="img/characters.jpg" alt="Miss Seethrough, the fortune teller"></figure>
+      <b>Characters</b>
+      <span>Talk with Miss Seethrough</span>
+    </a>
+  </nav>
+  <footer>© Zen Creation</footer>
+</main>
 </body>
 </html>

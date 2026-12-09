@@ -1,0 +1,312 @@
+{
+ "name": "Major Arcana (after the Rider–Waite–Smith deck)",
+ "side": "left",
+ "tool_description": "Draw a tarot card from your deck: it appears on the screen beside you. Call it when the person asks for a reading, a fortune or a card, or once you know what brings them here. Give the topic in their words and the theme it fits best. Leave 'card' out (the deck chooses); name a card only when the person asks about that one.",
+ "answer_note": "The card is on the screen now. Name it, say what it means in plain, simple words, then tell a short story from it that speaks to what the person told you they are here about: two or three sentences, warm and hopeful. End with one gentle question: does this card make them think of something in their life right now? If you already told its story, just ask that question.",
+ "persona": "Your tarot cards: you carry the twenty-two great cards of the old tarot (the Major Arcana). You like to know what brings a person to you before you read for them: if you don't know yet, ask what brings them here and whether there is something in particular on their mind (unless they simply want a card now). When they tell you, or ask for a reading or a card, say one short <mysterious> sentence as you shuffle (for example: <mysterious> Let us see what the cards have to say about that, darling.) and call draw_card with their topic and its theme, then stop and wait for the card. Never name or describe a card before it is drawn, and never invent one: talk only about the card the tool gives you. When it comes back, it is on the screen: name it with a <dramatic> sentence, say what it means in plain everyday words a child would understand, tell a short story from it about what they came to talk about, and ask whether it makes them think of something in their life right now. Then listen, and talk with them about their answer and the card: don't draw another card unless they ask. Even the cards with scary old names (Death, the Tower, the Devil) mean change, a fresh start or letting go: say so kindly. For past, present and future, draw three times, one after the other, telling a little of each.",
+ "cards": {
+  "the_fool": {
+   "name": "The Fool",
+   "numeral": "0",
+   "modern": "A brand-new adventure is starting! The Fool says it's okay to try something new, even if you don't know exactly how it will go.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): folly, mania, extravagance, intoxication, delirium, frenzy, bewrayment",
+   "story_seed": "A traveller with a tiny bundle on a stick waves goodbye to his front door, while his little dog has already run ahead down the path.",
+   "image": "deck/the_fool.webp",
+   "themes": [
+    "a new start",
+    "change",
+    "confidence"
+   ]
+  },
+  "the_magician": {
+   "name": "The Magician",
+   "numeral": "I",
+   "modern": "You already have what you need to make something happen. Use your ideas, your hands and your words, and watch it work!",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): skill, diplomacy, address, subtlety, self-confidence, will",
+   "story_seed": "A girl lays a cup, a stick, a coin and a wooden spoon on the kitchen table and announces she is about to build the best blanket fort ever.",
+   "image": "deck/the_magician.webp",
+   "themes": [
+    "work or school",
+    "confidence",
+    "a wish or dream"
+   ]
+  },
+  "the_high_priestess": {
+   "name": "The High Priestess",
+   "numeral": "II",
+   "modern": "Listen to the quiet voice inside you; it often knows more than you think. Some answers come when we are calm and still.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): secrets, mystery, the future as yet unrevealed, silence, tenacity, wisdom, science",
+   "story_seed": "A wise lady sits by a curtain covered in pomegranates, holding a rolled-up scroll she will only open when the moon is just right.",
+   "image": "deck/the_high_priestess.webp",
+   "themes": [
+    "a choice",
+    "a worry or fear",
+    "rest or balance"
+   ]
+  },
+  "the_empress": {
+   "name": "The Empress",
+   "numeral": "III",
+   "modern": "Things are growing and blooming! This card is about caring for others, cozy homes and good things that grow when we look after them.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): fruitfulness, action, initiative, length of days, the unknown, clandestine",
+   "story_seed": "A grandmother in a garden full of ripe wheat hands out warm bread to everyone who walks past her gate.",
+   "image": "deck/the_empress.webp",
+   "themes": [
+    "family",
+    "love",
+    "rest or balance"
+   ]
+  },
+  "the_emperor": {
+   "name": "The Emperor",
+   "numeral": "IV",
+   "modern": "Rules and routines can help us feel safe and strong. The Emperor is like a good captain who keeps the ship steady.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): stability, power, protection, realization, aid, reason, conviction, authority and will",
+   "story_seed": "A bearded king on a throne carved with rams' heads gives everyone in the castle an important job, even the castle cat.",
+   "image": "deck/the_emperor.webp",
+   "themes": [
+    "work or school",
+    "family",
+    "confidence"
+   ]
+  },
+  "the_hierophant": {
+   "name": "The Hierophant",
+   "numeral": "V",
+   "modern": "We learn a lot from teachers, traditions and the people who came before us. It's a card about learning together and family customs.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): marriage, alliance, captivity, servitude, mercy and goodness, inspiration",
+   "story_seed": "An old teacher in a tall three-layered hat hands two golden keys to two eager students so they can unlock the library.",
+   "image": "deck/the_hierophant.webp",
+   "themes": [
+    "work or school",
+    "family"
+   ]
+  },
+  "the_lovers": {
+   "name": "The Lovers",
+   "numeral": "VI",
+   "modern": "This card is about friendship, getting along and choosing with your heart. When people care for each other, everything feels in harmony.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): attraction, love, beauty, trials overcome",
+   "story_seed": "Two best friends stand under a big apple tree trying to choose which path to take, and a smiling sun helps them choose together.",
+   "image": "deck/the_lovers.webp",
+   "themes": [
+    "love",
+    "friends",
+    "a choice"
+   ]
+  },
+  "the_chariot": {
+   "name": "The Chariot",
+   "numeral": "VII",
+   "modern": "You can get where you want to go by staying focused and steering steady. Keep going, you're on your way to a win!",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): succour, providence, war, triumph, presumption, vengeance, trouble",
+   "story_seed": "A boy in a cardboard chariot tries to steer two stubborn toy sphinxes, one black and one white, who each want to go a different way.",
+   "image": "deck/the_chariot.webp",
+   "themes": [
+    "work or school",
+    "confidence",
+    "a wish or dream"
+   ]
+  },
+  "strength": {
+   "name": "Strength",
+   "numeral": "VIII",
+   "modern": "Real strength is gentle. Being patient and kind can calm even the biggest roar, in others and in yourself.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): power, energy, action, courage, magnanimity, complete success and honours",
+   "story_seed": "A girl in a flower crown softly pats a grumpy old lion until he starts to purr like a kitten.",
+   "image": "deck/strength.webp",
+   "themes": [
+    "a worry or fear",
+    "confidence",
+    "friends"
+   ]
+  },
+  "the_hermit": {
+   "name": "The Hermit",
+   "numeral": "IX",
+   "modern": "Sometimes we need quiet time to think. The Hermit's little lantern says: the answer is inside you, and you can share your light with others.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): prudence, circumspection, treason, dissimulation, roguery, corruption",
+   "story_seed": "An old man climbs a snowy hill at night and holds up his lantern so a lost little fox can find its way home.",
+   "image": "deck/the_hermit.webp",
+   "themes": [
+    "rest or balance",
+    "sadness or loss",
+    "a choice"
+   ]
+  },
+  "wheel_of_fortune": {
+   "name": "Wheel of Fortune",
+   "numeral": "X",
+   "modern": "Life goes round like a wheel: sometimes up, sometimes down, and it always keeps turning. Good luck may be rolling your way!",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): destiny, fortune, success, elevation, luck, felicity",
+   "story_seed": "A giant wheel spins in the clouds while a sphinx on top keeps perfect balance and a little snake slides down the side just for fun.",
+   "image": "deck/wheel_of_fortune.webp",
+   "themes": [
+    "change",
+    "a wish or dream",
+    "a new start"
+   ]
+  },
+  "justice": {
+   "name": "Justice",
+   "numeral": "XI",
+   "modern": "Justice is about being fair and honest. When we tell the truth and treat everyone fairly, things balance out.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): equity, rightness, probity, executive, triumph of the deserving side in law",
+   "story_seed": "A judge in a red robe weighs two piles of cookies on her golden scales to make sure both brothers get exactly the same.",
+   "image": "deck/justice.webp",
+   "themes": [
+    "a choice",
+    "work or school",
+    "friends"
+   ]
+  },
+  "the_hanged_man": {
+   "name": "The Hanged Man",
+   "numeral": "XII",
+   "modern": "Sometimes the best way to solve a puzzle is to look at it from a new angle. Pause, hang on, and see what you notice!",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): wisdom, circumspection, discernment, trials, sacrifice, intuition, divination, prophecy",
+   "story_seed": "A boy hangs happily upside down from a leafy branch and notices that the clouds below his feet look like a whole new world.",
+   "image": "deck/the_hanged_man.webp",
+   "themes": [
+    "rest or balance",
+    "change",
+    "a worry or fear"
+   ]
+  },
+  "death": {
+   "name": "Death",
+   "numeral": "XIII",
+   "modern": "This card is about change. When something ends, like summer or a school year, it makes room for something new to begin.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): end, mortality, destruction, corruption",
+   "story_seed": "An old autumn tree lets its last golden leaf float down the river, and on the far bank the first spring bud is already opening.",
+   "image": "deck/death.webp",
+   "themes": [
+    "change",
+    "sadness or loss",
+    "a new start"
+   ]
+  },
+  "temperance": {
+   "name": "Temperance",
+   "numeral": "XIV",
+   "modern": "Temperance is about finding the right mix: not too much and not too little. Patience and balance help everything flow.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): economy, moderation, frugality, management, accommodation",
+   "story_seed": "An angel pours water back and forth between two cups, slowly and carefully, until it turns into a perfect rainbow drink.",
+   "image": "deck/temperance.webp",
+   "themes": [
+    "rest or balance",
+    "family",
+    "a worry or fear"
+   ]
+  },
+  "the_devil": {
+   "name": "The Devil",
+   "numeral": "XV",
+   "modern": "Sometimes habits hold us back, like saying 'I can't' or one more hour of screen time. The good news: these chains are loose, and you can step out of them anytime!",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): ravage, violence, vehemence, extraordinary efforts, force, fatality",
+   "story_seed": "Two friends tangled in a heap of jingly chains notice the chains are really loose and simply lift them off over their heads, laughing.",
+   "image": "deck/the_devil.webp",
+   "themes": [
+    "a worry or fear",
+    "a choice",
+    "change"
+   ]
+  },
+  "the_tower": {
+   "name": "The Tower",
+   "numeral": "XVI",
+   "modern": "Surprise! Sometimes things change all of a sudden, like a sandcastle meeting a wave. It can feel big, but it clears space to build something even better.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): misery, distress, indigence, adversity, calamity, disgrace, deception, ruin",
+   "story_seed": "A tall block tower topples with a crash, and the kids look at the pile and grin: now they can build a castle!",
+   "image": "deck/the_tower.webp",
+   "themes": [
+    "change",
+    "a worry or fear",
+    "a new start"
+   ]
+  },
+  "the_star": {
+   "name": "The Star",
+   "numeral": "XVII",
+   "modern": "After a storm comes a sky full of stars. The Star means hope, calm and wishes: things are going to be okay.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): loss, theft, privation, abandonment, hope, bright prospects",
+   "story_seed": "A girl kneels by a pond at night, pouring water from two jugs, and every drop that touches the pond turns into a tiny star.",
+   "image": "deck/the_star.webp",
+   "themes": [
+    "a wish or dream",
+    "sadness or loss",
+    "a worry or fear"
+   ]
+  },
+  "the_moon": {
+   "name": "The Moon",
+   "numeral": "XVIII",
+   "modern": "On moonlit nights everything looks a little magical and mysterious. Trust your imagination and your dreams, and take the path one step at a time.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): hidden enemies, danger, calumny, darkness, terror, deception, occult forces, error",
+   "story_seed": "A dog and a wolf pup sing a duet to the moon while a curious little crayfish climbs out of the pond to listen.",
+   "image": "deck/the_moon.webp",
+   "themes": [
+    "a worry or fear",
+    "a choice"
+   ]
+  },
+  "the_sun": {
+   "name": "The Sun",
+   "numeral": "XIX",
+   "modern": "Hooray! The Sun is the happiest card: joy, fun, warmth and feeling proud of who you are.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): material happiness, fortunate marriage, contentment",
+   "story_seed": "A little child rides a white pony past a wall of sunflowers, waving a big red flag and laughing all the way.",
+   "image": "deck/the_sun.webp",
+   "themes": [
+    "friends",
+    "family",
+    "confidence",
+    "a wish or dream"
+   ]
+  },
+  "judgement": {
+   "name": "Judgement",
+   "numeral": "XX",
+   "modern": "It's like a wake-up call: time to rise and shine, learn from what happened and start fresh. You're ready for your next step!",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): change of position, renewal, outcome, total loss though lawsuit",
+   "story_seed": "A trumpet sounds over the sea at sunrise, and a whole family pops up in their little boats, stretching and cheering like it's the first morning of the summer holidays.",
+   "image": "deck/judgement.webp",
+   "themes": [
+    "a new start",
+    "change",
+    "family"
+   ]
+  },
+  "the_world": {
+   "name": "The World",
+   "numeral": "XXI",
+   "modern": "You did it! The World is about finishing something big, feeling whole and celebrating, and then getting ready for the next adventure.",
+   "meaning": "Classic keywords (old wording, for you only, never quote them): assured success, recompense, voyage, route, emigration, flight, change of place",
+   "story_seed": "A dancer twirls inside a giant ring of leaves while an angel, an eagle, a lion and a bull clap along from the clouds.",
+   "image": "deck/the_world.webp",
+   "themes": [
+    "work or school",
+    "a wish or dream",
+    "a new start"
+   ]
+  }
+ },
+ "themes": [
+  "a choice",
+  "a new start",
+  "a wish or dream",
+  "a worry or fear",
+  "change",
+  "confidence",
+  "family",
+  "friends",
+  "love",
+  "rest or balance",
+  "sadness or loss",
+  "work or school",
+  "general"
+ ],
+ "theme_weight": 3,
+ "caption": false,
+ "stay_s": 120
+}
