@@ -18,7 +18,8 @@ import { CardStage } from "./engine/cards.js";
 
 const P = new URLSearchParams(location.search);
 const SLUG = P.get("character");
-// site.json (written by the build): {"home": a link back, "home_label", "ws": the voice agent for this site}
+// site.json (written by the build): {"home": a link back, "home_label", "ws": the voice agent for this site,
+//   "contact": {"email", "subject"}: while the voice is down, a card opens an email draft instead of the character}
 const SITE = await fetch("site.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const defaultWs = location.protocol === "https:" ? `wss://${location.host}/v1/realtime` : "ws://localhost:8010/v1/realtime";
 const WS_URL = P.get("ws") || SITE.ws || defaultWs;
@@ -33,6 +34,18 @@ const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt
 if (P.get("debug")) document.body.classList.add("debug");
 
 // ------------------------------------------------------------------------------------------------ the cards
+// Is the voice agent there? Opens its websocket once and closes it (false if it doesn't open within 6 s).
+function voiceUp() {
+  return new Promise((done) => {
+    let ws;
+    const end = (ok) => { clearTimeout(timer); try { ws?.close(); } catch {} done(ok); };
+    const timer = setTimeout(() => end(false), 6000);
+    try { ws = new WebSocket(WS_URL); } catch { return end(false); }
+    ws.onopen = () => end(true);
+    ws.onerror = ws.onclose = () => end(false);
+  });
+}
+
 async function picker() {
   document.title = "Talk to a character";
   const list = await (await fetch("characters.json")).json();
@@ -41,9 +54,21 @@ async function picker() {
     const b = document.createElement("button");
     b.className = "card";
     b.innerHTML = `<img alt="" src="${esc(c.card || "")}"><div><b>${esc(c.title)}</b><span>${esc(c.tagline || "")}</span></div>`;
-    b.onclick = () => { const q = new URLSearchParams(location.search); q.set("character", c.slug); location.search = q; };
+    b.onclick = async () => {
+      if (SITE.contact?.email && !(await up)) {      // no voice right now: an email draft asking when
+        location.href = `mailto:${SITE.contact.email}?subject=${encodeURIComponent(SITE.contact.subject || "When can I try your Character?")}`;
+        return;
+      }
+      const q = new URLSearchParams(location.search); q.set("character", c.slug); location.search = q;
+    };
     cards.append(b);
   }
+  const up = SITE.contact?.email ? voiceUp() : Promise.resolve(true);
+  up.then((ok) => {
+    if (ok) return;
+    for (const b of cards.querySelectorAll(".card div"))
+      b.insertAdjacentHTML("beforeend", `<em class="resting">Not available right now. Tap to ask when you can try it.</em>`);
+  });
   if (SITE.home) { const a = $("#home"); a.href = SITE.home; a.textContent = `← ${SITE.home_label || "Back"}`; a.hidden = false; }
   $("#picker").hidden = false;
   cards.querySelector("button")?.focus();

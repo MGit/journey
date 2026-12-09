@@ -1,5 +1,9 @@
 {
  "home": "../",
  "home_label": "Home",
- "ws": "wss://8010-yo74yk4yo.gobrev.dev/v1/realtime"
+ "ws": "wss://8010-yo74yk4yo.gobrev.dev/v1/realtime",
+ "contact": {
+  "email": "lemailamartin@gmail.com",
+  "subject": "When can I try your Character?"
+ }
 }
