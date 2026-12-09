@@ -9,7 +9,7 @@
  "blend": "normal",
  "ask_s": 4,
  "ask_note": "(The person is quiet. If you don't know yet what brings them here, gently ask again, or offer to draw a card for them. Otherwise say something short and in character to draw them in. Don't mention that they were quiet.)",
- "greeting_note": "(The person has just arrived. Greet them warmly in one short sentence, then ask what brings them here today and whether there is something in particular on their mind. Don't mention this note.)",
+ "greeting_note": "(The person has just arrived. Greet them warmly in one short sentence and ask what brings them here today. Don't mention this note.)",
  "demo": "demo.wav",
  "card_state": null,
  "slug": "miss-seethrough",

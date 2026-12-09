@@ -14,7 +14,7 @@ export class CardStage {
     this.gold = gold;
     this.layer = Object.assign(document.createElement("div"), { className: "card-layer" });
     Object.assign(this.layer.style, { position: "absolute", inset: "0", pointerEvents: "none", perspective: "1400px" });
-    this.box = document.createElement("div");
+    this.box = Object.assign(document.createElement("div"), { className: "card-box" });
     Object.assign(this.box.style, { position: "absolute", top: "12%", width: `${width * 100}%`, [side]: "9%",
       opacity: "0", transformStyle: "preserve-3d", willChange: "transform, opacity", textAlign: "center" });
     this.img = Object.assign(document.createElement("img"), { alt: "", draggable: false });

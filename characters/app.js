@@ -7,7 +7,7 @@
 //
 // Options: ?ws=ws://localhost:8010/v1/realtime the agent (default: launch.sh's tunnel; on an https page, the same host's
 // /v1/realtime), ?tts=<voice> another voice, ?ask=4 seconds of quiet before the character speaks first (0 = never),
-// ?bargeIn=1 your voice cuts the character off, ?voice=0 no agent (keys only), ?debug=1.
+// ?bargeIn=1 your voice cuts the character off, ?voice=0 no agent (keys only), ?agc=0 no mic gain, ?debug=1.
 // Keys: space / click start, T play the test line (the mouth without the agent), K draw / put away a card (a deck),
 // F full screen, D debug, C cursor,
 // X end the visit (exit clip, then the cards), Esc back to the cards. Saying you're finished ends it too (end_visit).
@@ -22,9 +22,13 @@ const SLUG = P.get("character");
 const SITE = await fetch("site.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
 const defaultWs = location.protocol === "https:" ? `wss://${location.host}/v1/realtime` : "ws://localhost:8010/v1/realtime";
 const WS_URL = P.get("ws") || SITE.ws || defaultWs;
-const BARGE_IN = P.get("bargeIn") === "1";
+// Interrupting: by default the character stops once the listener has said BARGE_WORDS words over it (the speech
+// recogniser's live transcript), so a cough or its own echo doesn't cut it off; ?bargeIn=1 stops it at the first sound
+// (server VAD), ?bargeIn=0 never.
+const BARGE_IN = P.get("bargeIn") === "1", BARGE_WORDS = P.get("bargeIn") === "0" ? Infinity : 3;
 const RATE = 24000, MIC_CHUNK = 960, FIRST_LEAD = 0.06, GAP_LEAD = 0.03;
 const $ = (s) => document.querySelector(s);
+const TOUCH = matchMedia("(pointer: coarse)").matches;
 const esc = (t) => String(t).replace(/[&<>]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;" })[c]);
 if (P.get("debug")) document.body.classList.add("debug");
 
@@ -78,7 +82,7 @@ async function character() {
   // a deck (live.json "deck"): the character draws cards with the draw_card tool and the page shows them beside it
   if (live.deck) {
     deck = await (await fetch(base + live.deck)).json();
-    cards = new CardStage($("#frame"), { url: (rel) => base + rel, side: deck.side || "left", caption: deck.caption !== false });
+    cards = new CardStage($("#cardhost"), { url: (rel) => base + rel, side: deck.side || "left", caption: deck.caption !== false });
     if (deck.persona) persona += "\n\n" + deck.persona;
   }
   persona += "\n\n" + (live.end_note || END_NOTE);
@@ -90,9 +94,9 @@ async function character() {
   const enter = live.enter && graph.transitions[live.enter];
   if (enter) player.goto(enter.from, { quiet: true });
   else S.away = false;
-  hint(`click or press space to talk to ${live.title || SLUG}`);
+  hint(`${TOUCH ? "tap" : "click or press space"} to talk to ${live.title || SLUG}`);
   requestAnimationFrame(frame);
-  setInterval(() => { director.setSpeaking(speaking()); if (S.userTalking) director.lastSpeech = director.clock(); }, 50);
+  setInterval(() => { S.micNode?.port.postMessage({ held: speaking() }); director.setSpeaking(speaking()); if (S.userTalking) director.lastSpeech = director.clock(); }, 50);
   setInterval(talkPoses, 100);
   setInterval(quiet, 250);
 }
@@ -153,7 +157,7 @@ const leaveStage = () => act(async () => {
     await player.play(live.exit);
   }
   S.away = true;
-  hint("click or press space to call them back · Esc for the other characters");
+  hint(TOUCH ? "tap to call them back" : "click or press space to call them back · Esc for the other characters");
 });
 
 function quiet() {
@@ -181,6 +185,12 @@ class Pcm16Capture extends AudioWorkletProcessor {
       return { b0: (1 - c) / 2 / a0, b1: (1 - c) / a0, b2: (1 - c) / 2 / a0, a1: -2 * c / a0, a2: (1 - al) / a0, x1: 0, x2: 0, y1: 0, y2: 0 };
     });
     this.t = 0; this.next = 0; this.prev = 0; this.out = new Int16Array(this.chunk); this.n = 0;
+    // automatic gain (phones send quiet, noise-suppressed audio): speech is brought up to TARGET (RMS), at most
+    // MAX_GAIN times, never down below 1. The gain only rises on voiced blocks (above FLOOR) and never while the
+    // character speaks (its echo), so silence and echo aren't amplified; it falls fast when speech gets loud.
+    this.gain = 1; this.level = 0; this.held = false;
+    this.TARGET = 0.08; this.MAX_GAIN = o.maxGain || 6; this.FLOOR = 0.004;
+    this.port.onmessage = (e) => { if ("held" in e.data) this.held = e.data.held; };
   }
   emit(y) {
     y = Math.max(-1, Math.min(1, y));
@@ -190,8 +200,17 @@ class Pcm16Capture extends AudioWorkletProcessor {
   process(inputs) {
     const ch = inputs[0] && inputs[0][0];
     if (!ch) return true;
+    let sum = 0;
+    for (let i = 0; i < ch.length; i++) sum += ch[i] * ch[i];
+    const rms = Math.sqrt(sum / ch.length);
+    if (rms > this.FLOOR) {                               // voiced: follow the speech level (peak-ish, slow decay)
+      this.level = rms > this.level ? rms : this.level * 0.995 + rms * 0.005;
+      const want = Math.min(this.MAX_GAIN, Math.max(1, this.TARGET / Math.max(this.level, 1e-4)));
+      if (want < this.gain) this.gain += (want - this.gain) * 0.3;          // down fast
+      else if (!this.held) this.gain += (want - this.gain) * 0.01;          // up slowly, not over the echo
+    }
     for (let i = 0; i < ch.length; i++) {
-      let x = ch[i];
+      let x = Math.tanh(ch[i] * this.gain);                // soft limit, no clipping
       for (const s of this.sections) { const y = s.b0 * x + s.b1 * s.x1 + s.b2 * s.x2 - s.a1 * s.y1 - s.a2 * s.y2; s.x2 = s.x1; s.x1 = x; s.y2 = s.y1; s.y1 = y; x = y; }
       while (this.next <= this.t) { this.emit(this.prev + (x - this.prev) * (this.next - (this.t - 1))); this.next += this.ratio; }
       this.prev = x; this.t += 1;
@@ -228,9 +247,10 @@ async function startMic() {
   await ctx.audioWorklet.addModule(url);
   URL.revokeObjectURL(url);
   const node = new AudioWorkletNode(ctx, "pcm16-capture", { numberOfInputs: 1, numberOfOutputs: 1, outputChannelCount: [1],
-    channelCount: 1, channelCountMode: "explicit", processorOptions: { outRate: RATE, chunk: MIC_CHUNK } });
+    channelCount: 1, channelCountMode: "explicit", processorOptions: { outRate: RATE, chunk: MIC_CHUNK, maxGain: P.get("agc") === "0" ? 1 : 6 } });
   const mute = ctx.createGain(); mute.gain.value = 0;
   ctx.createMediaStreamSource(stream).connect(node); node.connect(mute); mute.connect(ctx.destination);
+  S.micNode = node;
   node.port.onmessage = (e) => { if (S.ready && !S.away && !S.leaving && S.ws.bufferedAmount < 512 * 1024) send({ type: "input_audio_buffer.append", audio: toBase64(e.data) }); };
 }
 
@@ -239,6 +259,7 @@ function schedule(buffer) {
   src.buffer = buffer; src.connect(S.playGain);
   const ct = S.ctx.currentTime, first = !speaking();
   const at = S.nextTime === 0 || S.nextTime < ct ? ct + (first ? FIRST_LEAD : GAP_LEAD) : S.nextTime;
+  if (S.replyStart == null) S.replyStart = at;                 // when the reply began, for what was heard (interrupt)
   src.start(at);
   S.nextTime = at + buffer.duration;
   S.sources.add(src);
@@ -262,6 +283,15 @@ async function playDemo() {
   schedule(buf);
 }
 
+// The listener talks over the character: it stops, the rest of the reply is cancelled, and its words in the
+// conversation are cut to what was heard (the model knows where it was interrupted).
+function interrupt() {
+  const heard = S.replyStart != null ? Math.max(0, (S.ctx.currentTime - S.replyStart) * 1000) : 0;
+  stopPlayback();
+  if (S.responding) send({ type: "response.cancel" });
+  if (S.replyItem) send({ type: "conversation.item.truncate", item_id: S.replyItem, content_index: 0, audio_end_ms: Math.round(heard) });
+  log(`you interrupted (after ${(heard / 1000).toFixed(1)} s)`, true);
+}
 function stopPlayback() {
   for (const s of S.sources) { try { s.onended = null; s.stop(); } catch {} }
   S.sources.clear(); S.nextTime = 0;
@@ -389,9 +419,15 @@ function onEvent(ev) {
       if (ev.type === "input_audio_buffer.speech_stopped" && S.partial) { log(`you: ${esc(S.partial)}`); S.partial = ""; }
       break;
     }
-    case "character_voice.partial": S.partial = ev.text || ""; break;
+    case "character_voice.partial":
+      S.partial = ev.text || "";
+      if (speaking() && !S.leaving && S.partial.trim().split(/\s+/).length >= BARGE_WORDS) interrupt();
+      break;
     case "response.created": S.responding = true; S.respondingSince = performance.now(); S.replyText = ""; break;
-    case "response.output_audio.delta": playDelta(ev.delta); break;
+    case "response.output_audio.delta":
+      if (ev.item_id && ev.item_id !== S.replyItem) { S.replyItem = ev.item_id; S.replyStart = null; }
+      playDelta(ev.delta);
+      break;
     case "response.output_audio_transcript.delta": S.replyText += ev.delta || ""; break;
     case "response.output_item.done":
       if (ev.item?.type === "function_call") { S.calls.push(ev.item); if (ev.item.name === "draw_card") showDrawn(ev.item); }
@@ -438,7 +474,7 @@ async function start() {
   await enterStage();
 }
 
-window.liveApp = { S, get player() { return player; } };   // for tests and the console
+window.liveApp = { S, onEvent, get player() { return player; } };   // for tests and the console
 
 // ------------------------------------------------------------------------------------------------ go
 const ready = SLUG ? character().catch((e) => { hint(`could not load ${SLUG}: ${e.message}`); throw e; }) : picker();

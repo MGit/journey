@@ -27,7 +27,18 @@
 
   /* the stage */
   #bg { position: absolute; inset: 0; background: center / cover no-repeat; }
-  #frame { position: absolute; left: 50%; top: 50%; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9; transform: translate(-50%, -50%); }
+  /* the stage, and the cards' layer over it (the same box in landscape: a card sits beside the character) */
+  #frame, #cardhost { position: absolute; left: 50%; top: 50%; width: min(100vw, 177.78vh); aspect-ratio: 16 / 9;
+           transform: translate(-50%, -50%); }
+  #cardhost { pointer-events: none; }
+  /* a phone held upright: the stage fills the height (the character big, the sides cropped) and the card is shown
+     large in front of the character's robes, its face kept clear */
+  @media (max-aspect-ratio: 4 / 5) {
+    #frame { width: min(177.78svh, 300vw); }
+    #cardhost { left: 0; top: 0; width: 100vw; height: 100svh; aspect-ratio: auto; transform: none; }
+    .card-box { top: auto !important; bottom: 6svh !important; left: 22vw !important; right: auto !important; width: 56vw !important; }
+    .hint { font-size: 16px; padding: 0 6vw; }
+  }
   #stage { position: absolute; inset: 0; }
   #stage img, #stage video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   #stage .placeholder, #stage .bar { display: none !important; }
@@ -49,6 +60,7 @@
 </div>
 <div id="bg" hidden></div>
 <div id="frame" hidden><div id="stage"></div></div>
+<div id="cardhost"></div>
 <div id="hint" class="hint" hidden></div>
 <div id="debug"></div>
 <div id="nofile" class="hint" hidden style="top:40vh;bottom:auto;font-size:18px;line-height:1.6">
