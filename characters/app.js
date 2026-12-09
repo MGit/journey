@@ -27,7 +27,7 @@ import { SpritePlayer } from "./engine/player.js";
 import { SpriteDirector } from "./engine/director.js";
 import { MouthQuantizer, VoiceMeter } from "./engine/mouth.js";
 import { CardStage } from "./engine/cards.js";
-import { Talk } from "./engine/talk.js";
+import { Talk, QuietClock } from "./engine/talk.js";
 import { LANGS, detectLanguage, asksFor } from "./engine/lang.js";
 
 const P = new URLSearchParams(location.search);
@@ -95,7 +95,15 @@ const S = { started: false, away: true, performing: false, log: [], lastActivity
             ws: null, ready: false, responding: false, respondingSince: 0, ctx: null, playGain: null, analyser: null,
             sources: new Set(), nextTime: 0, replyText: "", partial: "", greeted: false, calls: [], cardTold: null,
             turnParts: [], turnTimer: 0, held: false, moves: [], replyQueued: false, storyTurns: null };
-let live, player, director, meter, quant = {}, persona = "", deck = null, cards = null, talk = null;
+let live, player, director, meter, quant = {}, persona = "", deck = null, cards = null, talk = null, clock = null;
+// What she says when nobody speaks (engine/talk.js QuietClock picks the step; live.json "quiet_notes" overrides these)
+const QUIET_NOTES = {
+  check_in: "(They haven't answered your last question. Check in gently, in one short line: you're still here and they can take their time, or offer to put it another way. Don't repeat the question word for word. Don't mention this note.)",
+  offer_card: "(It's quiet. In one short line, offer to draw a card for them about their life right now, or about what they told you if they told you something. Don't mention this note.)",
+  offer_more: "(It's quiet, and the card's story is told. In one short line, gently ask whether it brought anything to mind, or offer another card. Don't mention this note.)",
+  reassure: "(Still quiet. Say one short warm line: there's no hurry, they can talk to you whenever they like, or say goodbye when they're ready. Don't ask anything new. Don't mention this note.)",
+  goodbye: "(They have been quiet for a long while. Say one short warm goodbye: you were glad they came, and they can come back any time. Don't mention this note.)",
+};
 const base = `characters/${SLUG}/`;
 const speaking = () => S.sources.size > 0;
 const send = (ev) => S.ws?.readyState === 1 && S.ws.send(JSON.stringify(ev));
@@ -111,6 +119,7 @@ function hint(text) { const h = $("#hint"); h.textContent = text; h.hidden = !te
 async function character() {
   live = await (await fetch(base + "live.json")).json();
   if (P.has("ask")) live.ask_s = Number(P.get("ask")) || 0;
+  if (live.ask_s) clock = new QuietClock({ wait_s: live.ask_s, ...(live.quiet || {}) });   // ?ask=0: she never speaks first
   persona = await (await fetch(base + "persona.txt")).text();
   const graph = await (await fetch(base + "graph.json")).json();
   document.title = live.title || SLUG;
@@ -214,15 +223,26 @@ const leaveStage = () => act(async () => {
 });
 
 function quiet() {
+  if (S.userTalking && performance.now() - (S.userTalkingSince || 0) > 30000) S.userTalking = false;
   if (S.cardTold && !speaking() && performance.now() - Math.max(S.cardTold, S.lastActivity) > (deck.stay_s || 120) * 1000) putCardAway();
   if (!S.started || S.away || S.leaving || S.performing || speaking() || !S.ready || S.userTalking) return;
   const now = performance.now();
   if (S.responding && now - S.respondingSince < 15000) return;
   if (!S.greeted) { S.greeted = true; say(live.greeting_note); return; }
-  if (!live.ask_s || now - S.lastActivity < live.ask_s * 1000) return;
-  S.lastActivity = now;
-  say(live.ask_note);
-  log("quiet: speaks first");
+  if (!clock || S.responding || S.turnParts.length) return;
+  // nothing armed the clock (a turn that got no reply, a noise): start it once both have been quiet a moment
+  if (clock.since == null && clock.level < 3 && now - (S.userEnd || 0) > 4000 && now - (S.herEnd || 0) > 4000)
+    clock.herDone(now, { asked: S.lastAsked, nudge: S.nudged });
+  const step = clock.tick(now);
+  if (!step) return;
+  const notes = { ...QUIET_NOTES, ...(live.quiet_notes || {}) };
+  log(`quiet: ${step}`, true);
+  S.nudged = true;
+  if (step === "end") return endVisit(null, "", notes.goodbye);
+  if (step === "check_in") return say(notes.check_in);
+  if (step === "reassure") return say(notes.reassure);
+  if (!deck) return say(live.ask_note);
+  say(cards?.current && S.cardTold ? notes.offer_more : notes.offer_card);
 }
 
 // ------------------------------------------------------------------------------------------------ audio
@@ -316,7 +336,12 @@ function schedule(buffer) {
   src.start(at);
   S.nextTime = at + buffer.duration;
   S.sources.add(src);
-  src.onended = () => { S.sources.delete(src); if (!S.sources.size) { S.nextTime = 0; S.lastActivity = performance.now(); } };
+  src.onended = () => {
+    S.sources.delete(src);
+    if (S.sources.size) return;
+    S.nextTime = 0; S.lastActivity = S.herEnd = performance.now();
+    if (!S.responding) clock?.herDone(S.herEnd, { asked: S.lastAsked, nudge: S.nudged });   // quiet starts now
+  };
 }
 
 function playDelta(b64) {
@@ -412,15 +437,15 @@ async function answerCalls(calls) {
 }
 // The goodbye plays out, the exit clip plays, the page fades and goes back to the cards. A call without words gets a
 // goodbye first (words only).
-async function endVisit(call, said) {
+async function endVisit(call, said, note = "(Say one short warm goodbye. Don't mention this note.)") {
   if (S.leaving) return;
   S.leaving = true;
   let args = {};
-  try { args = JSON.parse(call.arguments || "{}"); } catch {}
-  log(`end of the visit${args.why ? ` (${esc(args.why)})` : ""}`, true);
-  send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: call.call_id, output: "the visit ends" } });
+  try { args = JSON.parse(call?.arguments || "{}"); } catch {}
+  log(`end of the visit${args.why ? ` (${esc(args.why)})` : call ? "" : " (a long quiet)"}`, true);
+  if (call) send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: call.call_id, output: "the visit ends" } });
   if (!said.trim()) {
-    send({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: "(Say one short warm goodbye. Don't mention this note.)" }] } });
+    send({ type: "conversation.item.create", item: { type: "message", role: "system", content: [{ type: "input_text", text: note }] } });
     send({ type: "response.create", response: { tool_choice: "none", ...withVisit() } });
     S.responding = true;
     const t0 = performance.now();
@@ -553,7 +578,8 @@ function onEvent(ev) {
     case "input_audio_buffer.speech_stopped": {
       const talking = ev.type === "character_voice.vad" ? ev.speaking : ev.type === "input_audio_buffer.speech_started";
       S.userTalking = talking; S.lastActivity = performance.now();
-      if (talking) turnResumed();
+      if (talking) { turnResumed(); clock?.userSpoke(performance.now()); S.nudged = false; S.userTalkingSince = performance.now(); }
+      else S.userEnd = performance.now();
       if (ev.type === "input_audio_buffer.speech_started" && BARGE_IN) stopPlayback();
       if (ev.type === "input_audio_buffer.speech_stopped") {
         if (S.partial) {
@@ -586,6 +612,7 @@ function onEvent(ev) {
       if (S.replyText) log(`${esc(live.title || SLUG)}: ${esc(S.replyText)}`);
       S.responding = false; S.lastActivity = performance.now();
       talk?.said(S.replyText, S.moves || []);
+      if (S.replyText.trim()) S.lastAsked = /\?/.test(S.replyText.trim().slice(-120));   // her last line asked something
       S.moves = [];
       const calls = S.calls.splice(0);
       const end = calls.find((c) => c.name === "end_visit");

@@ -189,3 +189,67 @@ export class Talk {
     return lines.join("\n");
   }
 }
+
+// ------------------------------------------------------------------------------------------------ the quiet clock
+// When nobody speaks, the character takes the lead, in steps, and the wait adapts to how long this listener takes
+// to answer (spoken_engagement.md: a soft prompt after ~7 s, then one offer to pause or end; never left open for ever).
+//   const q = new QuietClock(live.quiet);
+//   q.herDone(now, { asked: true })          // she finished speaking (asked: her last line was a question)
+//   q.userSpoke(now)                          // they started speaking: the clock stops and learns their pace
+//   q.tick(now) -> null | "check_in" | "offer" | "reassure" | "end"
+// check_in: her question went unanswered; offer: nothing pending, offer something (a card); reassure: still quiet
+// after that, "no hurry"; end: a long silence after all that: a kind goodbye and the visit ends.
+export const QUIET_DEFAULTS = {
+  wait_s: 7,          // the first wait, before the clock knows the listener
+  min_s: 6, max_s: 16, // the adapted wait stays in here
+  pace: 1.8,          // the wait = their usual time to answer x pace + pad
+  pad_s: 2,
+  again: 1.6,         // the second step waits this much longer than the first
+  end_s: 90,          // after the second step, this much more quiet ends the visit (0 = never)
+};
+
+export class QuietClock {
+  constructor(opts = {}) {
+    this.o = { ...QUIET_DEFAULTS, ...opts };
+    this.since = null;       // quiet since (ms), null while someone speaks or a reply is on its way
+    this.level = 0;          // steps taken in this silence
+    this.asked = false;
+    this.lat = [];           // their recent times to answer (s)
+    this.herEnd = null;
+  }
+
+  wait() {
+    const o = this.o;
+    if (!this.lat.length) return o.wait_s;
+    const s = [...this.lat].sort((a, b) => a - b), med = s[Math.floor(s.length / 2)];
+    return Math.min(o.max_s, Math.max(o.min_s, med * o.pace + o.pad_s));
+  }
+
+  herDone(now, { asked = false, nudge = false } = {}) {
+    this.since = now;
+    this.herEnd = now;
+    this.asked = asked;
+    if (!nudge) this.level = 0;
+  }
+
+  userSpoke(now) {
+    if (this.herEnd != null && this.since != null) {
+      const s = (now - this.herEnd) / 1000;
+      if (s > 0.2 && s < 60) this.lat = [...this.lat, s].slice(-5);
+    }
+    this.since = null;
+    this.level = 0;
+    this.herEnd = null;
+  }
+
+  busy() { this.since = null; }          // a reply is on its way, or a turn is being held
+
+  tick(now) {
+    if (this.since == null) return null;
+    const quiet = (now - this.since) / 1000, w = this.wait();
+    if (this.level === 0 && quiet >= w) { this.level = 1; this.since = null; return this.asked ? "check_in" : "offer"; }
+    if (this.level === 1 && quiet >= w * this.o.again) { this.level = 2; this.since = null; return "reassure"; }
+    if (this.level === 2 && this.o.end_s && quiet >= this.o.end_s) { this.level = 3; this.since = null; return "end"; }
+    return null;
+  }
+}
