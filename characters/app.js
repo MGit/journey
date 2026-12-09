@@ -90,6 +90,9 @@ async function character() {
   }
   persona += "\n\n" + (live.end_note || END_NOTE);
   director = new SpriteDirector(player, {
+    // a fidget that hides the face (a whole-body clip) only in a real lull: no reply on its way and nobody spoke for
+    // 8 s; a clip under the still (still_over: the face keeps talking) any quiet moment
+    fidgetOk: (id, t) => t.still_over || (!S.responding && performance.now() - (S.lastActivity || 0) > 8000),
     onEvent: (e) => { if (e.type === "play") log(`${e.why}: ${e.clip}`); },
   });
   await director.preload();

@@ -33,6 +33,7 @@ export class SpriteDirector {
       restChance: 0.25,        // ... and sometimes a longer rest, holding the idle while talking
       longRest: [1.0, 2.2],
       quietBeforeFidget_s: 2.0,
+      fidgetOk: () => true,    // (id, t) -> may this fidget start now? (a live app holds back clips that hide the face)
       guard_s: 0.25,           // margin before a scheduled move
       ...opts,
     };
@@ -198,7 +199,7 @@ export class SpriteDirector {
 
     if (now - this.lastSpeech < this.o.quietBeforeFidget_s || now < this.nextFidgetAt) return;
     const limit = Math.min(budget, this.nextSpeechStart(now) - now - this.o.anticipate_s);
-    const fidgets = loops.filter(([id, t]) => t.trigger === "auto" && fits(id, limit));
+    const fidgets = loops.filter(([id, t]) => t.trigger === "auto" && fits(id, limit) && this.o.fidgetOk(id, t));
     if (!fidgets.length) return;
     const [id, t] = this.pick(fidgets);
     const [lo, hi] = t.every_s || [8, 20];

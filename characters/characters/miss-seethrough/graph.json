@@ -425,6 +425,156 @@
     "frames": 122,
     "layout": "stacked"
    }
+  },
+  "idle_look_around": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Look around",
+   "brief": "from the idle pose, the character turns the head to look off to one side, then to the other side, curious, then returns smoothly to exactly the idle pose, facing the viewer again; the body stays in place",
+   "duration_s": 4,
+   "trigger": "auto",
+   "group": "fidget",
+   "catalog": "fidgets/look_around",
+   "asset": "clips/idle_look_around.mp4",
+   "every_s": [
+    10,
+    30
+   ],
+   "alpha": {
+    "box": [
+     738,
+     56,
+     436,
+     990
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
+  },
+  "idle_adjust_clothes": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Straighten the clothes",
+   "brief": "from the idle pose, the character tugs the hem of the top straight with both hands, smooths it down once, then returns smoothly to exactly the idle pose",
+   "duration_s": 4,
+   "trigger": "auto",
+   "group": "fidget",
+   "catalog": "fidgets/adjust_clothes",
+   "asset": "clips/idle_adjust_clothes.mp4",
+   "every_s": [
+    20,
+    50
+   ],
+   "alpha": {
+    "box": [
+     732,
+     48,
+     470,
+     998
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
+  },
+  "idle_rub_hands": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Rub hands together",
+   "brief": "from the idle pose, the character brings both hands together in front of the chest and rubs them briskly, as if warming them, then returns smoothly to exactly the idle pose",
+   "duration_s": 4,
+   "trigger": "auto",
+   "group": "fidget",
+   "catalog": "fidgets/rub_hands",
+   "asset": "clips/idle_rub_hands.mp4",
+   "every_s": [
+    20,
+    50
+   ],
+   "alpha": {
+    "box": [
+     764,
+     58,
+     386,
+     984
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
+  },
+  "idle_big_breath": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Big breath and sigh",
+   "brief": "from the idle pose, the character takes a big breath, the chest and shoulders rising, holds it a moment and lets it out in a sigh, the shoulders dropping, then returns smoothly to exactly the idle pose",
+   "duration_s": 4,
+   "trigger": "auto",
+   "group": "fidget",
+   "catalog": "fidgets/big_breath",
+   "asset": "clips/idle_big_breath.mp4",
+   "every_s": [
+    30,
+    70
+   ],
+   "alpha": {
+    "box": [
+     768,
+     46,
+     382,
+     1004
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
+  },
+  "idle_check_nails": {
+   "from": "idle",
+   "to": "idle",
+   "label": "Look at the nails",
+   "brief": "from the idle pose, the character raises one hand in front of the chest, curls the fingers and glances at the fingernails, unbothered, then returns smoothly to exactly the idle pose",
+   "duration_s": 4,
+   "trigger": "auto",
+   "group": "fidget",
+   "catalog": "fidgets/check_nails",
+   "asset": "clips/idle_check_nails.mp4",
+   "every_s": [
+    30,
+    70
+   ],
+   "alpha": {
+    "box": [
+     768,
+     52,
+     392,
+     994
+    ],
+    "frame": [
+     1920,
+     1080
+    ],
+    "fps": 24.0,
+    "frames": 122,
+    "layout": "stacked"
+   }
   }
  },
  "spans": {
@@ -447,6 +597,26 @@
   "idle_smoke_curl": [
    0.672,
    4.578
+  ],
+  "idle_look_around": [
+   0.88,
+   4.328
+  ],
+  "idle_adjust_clothes": [
+   0.797,
+   4.37
+  ],
+  "idle_rub_hands": [
+   1.13,
+   3.162
+  ],
+  "idle_big_breath": [
+   0.172,
+   4.912
+  ],
+  "idle_check_nails": [
+   0.963,
+   4.412
   ]
  }
 }
