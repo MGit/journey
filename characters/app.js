@@ -74,7 +74,10 @@ async function character() {
   document.title = live.title || SLUG;
   document.documentElement.style.setProperty("--wall", live.wall || "#1b1430");
   document.body.classList.add("stage");
-  if (live.background) { $("#bg").style.backgroundImage = `url("${base + live.background}")`; $("#bg").hidden = false; }
+  if (live.background) {
+    $("#bg").style.backgroundImage = `url("${base + live.background}")`; $("#bg").hidden = false;
+    $("#frame").prepend(Object.assign(document.createElement("img"), { id: "plate", src: base + live.background, alt: "" }));
+  }
   $("#frame").hidden = false;
   if (live.blend && live.blend !== "normal") $("#stage").style.mixBlendMode = live.blend;
   player = new SpritePlayer($("#stage"), { graph, url: (rel) => base + rel, autoFidgets: false });
