@@ -322,7 +322,12 @@ function agentTools() {
 }
 function drawCard(args) {
   const ids = Object.keys(deck.cards);
-  let id = args.card && deck.cards[args.card] ? args.card : null;
+  // A card the model names is drawn only when the listener said its name ("tell me about the Tower"): left free, the
+  // model kept choosing the card it associates with the topic (the Hanged Man for anyone feeling stuck).
+  const said = (S.heard || []).join(" ").toLowerCase();
+  const named = (c) => said.includes(deck.cards[c].name.toLowerCase().replace(/^the /, ""));
+  let id = args.card && deck.cards[args.card] && named(args.card) ? args.card : null;
+  if (args.card && !id) log(`(the model named ${esc(args.card)}: drawn from the deck instead)`);
   if (!id) {                       // weighted: a card that fits the theme counts theme_weight times; no repeats in a visit
     const fresh = ids.filter((c) => !S.drawn?.includes(c));
     const pool = fresh.length ? fresh : ids;
@@ -344,7 +349,7 @@ async function answerCalls(calls) {
       const card = deck.cards[c.drawn || showDrawn(c)];
       out = `drawn: ${card.name}, it is on the screen now`;
       notes.push(`(The card you drew is ${card.name}${card.numeral != null ? ` (${card.numeral})` : ""}. What it means: ${card.modern} ` +
-        `${card.meaning || ""} Story seed: ${card.story_seed} ${c.args?.topic ? `What they came to talk about: ${c.args.topic}. ` : ""}${deck.answer_note || "Name it, say what it means in plain words and tell a short story from it."} Don't mention this note.)`);
+        `${card.meaning || ""} Story seed: ${card.story_seed} ${c.args?.topic ? `What they came to talk about: ${c.args.topic}. ` : ""}${(deck.answer_note || "Name it, say what it means in plain words and tell a short story from it.").replace("{character}", parableHero())} Don't mention this note.)`);
     }
     send({ type: "conversation.item.create", item: { type: "function_call_output", call_id: c.call_id, output: out } });
   }
@@ -377,6 +382,15 @@ async function endVisit(call, said) {
 function backToCards() {
   document.body.style.transition = "opacity .7s"; document.body.style.opacity = "0";
   setTimeout(() => { const q = new URLSearchParams(location.search); q.delete("character"); location.search = q; }, 750);
+}
+// The parable's hero, from deck.parable_characters, a new one each time in a visit (left alone, the model told every
+// parable about a young fox).
+function parableHero() {
+  const all = deck.parable_characters || ["someone"];
+  const fresh = all.filter((h) => !S.heroes?.includes(h));
+  const h = (fresh.length ? fresh : all)[Math.floor(Math.random() * (fresh.length || all.length))];
+  (S.heroes ||= []).push(h);
+  return h;
 }
 function showDrawn(c) {           // the call's card, drawn once and shown at once
   if (c.drawn) return c.drawn;
@@ -416,7 +430,11 @@ function onEvent(ev) {
       const talking = ev.type === "character_voice.vad" ? ev.speaking : ev.type === "input_audio_buffer.speech_started";
       S.userTalking = talking; S.lastActivity = performance.now();
       if (ev.type === "input_audio_buffer.speech_started" && BARGE_IN) stopPlayback();
-      if (ev.type === "input_audio_buffer.speech_stopped" && S.partial) { log(`you: ${esc(S.partial)}`); S.partial = ""; }
+      if (ev.type === "input_audio_buffer.speech_stopped" && S.partial) {
+        log(`you: ${esc(S.partial)}`);
+        S.heard = [...(S.heard || []), S.partial].slice(-3);      // the listener's last turns (a named card must be in them)
+        S.partial = "";
+      }
       break;
     }
     case "character_voice.partial":
