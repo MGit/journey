@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<title>Pearls of Wisdom · Martin Guay, PhD</title>
-<meta name="description" content="Pearls of Wisdom: Daily Reflections on Old Wisdom and Modern Science, by Martin Guay, PhD. One page a day. One old idea, tested by what we know today.">
+<title>Wisdom, Distilled · Martin Guay, PhD</title>
+<meta name="description" content="Wisdom, Distilled: 100 Essential Reflections from the Ancients and Modern Science, by Martin Guay, PhD. Wisdom is useful in every part of life. It is also easy to forget.">
 <!--OG-->
 <meta property="og:type" content="book">
-<meta property="og:title" content="Pearls of Wisdom">
-<meta property="og:description" content="Daily Reflections on Old Wisdom and Modern Science, by Martin Guay, PhD.">
+<meta property="og:title" content="Wisdom, Distilled">
+<meta property="og:description" content="100 Essential Reflections from the Ancients and Modern Science, by Martin Guay, PhD.">
 <meta property="og:image" content="https://zencreation.org/img/01_christmas_couch_h.jpg">
 <meta property="og:url" content="https://zencreation.org/book.html">
 <meta name="twitter:card" content="summary_large_image">
@@ -32,7 +32,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Libre+Baskerville:ital,wght@0,400;0,700;1,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400&display=swap">
 <style>
-/* The book's own cover (The Path) carried onto the page: oat paper, ink, one clay line that ends in a pearl.
+/* The book's own cover (The Path) carried onto the page: oat paper, ink, one clay line that turns down and lets fall a single drop.
    Desktop: text beside the cover, three pages side by side, a photo grid with a lightbox.
    Mobile: cover first, swipe rows for pages and photos, vertical photos, a floating button. */
 :root {
@@ -115,10 +115,10 @@ p { margin: 0; }
 }
 .edition { margin-top: 1rem; text-align: center; font-size: .85rem; color: var(--quiet); font-variant-numeric: tabular-nums; }
 
-/* The path: one line that walks in and ends at a pearl, as on the cover */
+/* The path: one line that walks in and lets fall one drop, as on the cover */
 .path { display: block; width: 100%; height: auto; margin-block: 2.5rem 0; overflow: visible; }
 .path .line { fill: none; stroke: var(--clay); stroke-width: 1.4; stroke-linecap: round; stroke-dasharray: 1400; stroke-dashoffset: 0; }
-.path .pearl { fill: var(--pearl); stroke: var(--clay); stroke-width: 1.2; }
+.path .drop { fill: var(--clay); }
 @media (prefers-reduced-motion: no-preference) {
   .path .line { animation: walk 2.4s cubic-bezier(.45, .05, .2, 1) both; }
 }
@@ -282,13 +282,14 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
   <main>
   <div class="hero">
     <div class="hero-text">
-      <span class="label">A book of daily reflections · <span data-book="page-count">105</span> pages</span>
-      <h1>Pearls <em>of Wisdom</em></h1>
-      <p class="subtitle">Daily Reflections on Old Wisdom and Modern Science</p>
+      <span class="label">A book of reflections · <span data-book="page-count">100</span> pages</span>
+      <h1>Wisdom, <em>Distilled</em></h1>
+      <p class="subtitle">100 Essential Reflections from the Ancients and Modern Science</p>
       <p class="byline">Martin Guay, PhD</p>
-      <p class="lead">One page a day.<br>One old idea, tested by what we know today.</p>
-      <p class="blurb"><i>Pearls of Wisdom</i> gathers the advice that has carried people through hard times for thousands of years, from Seneca and Marcus Aurelius to the Bible, the French moralists and the psychologists still running their studies. Each page holds one idea, one story, and one small way to try it in your own life.</p>
-      <p class="close">Read a page in the morning. Walk it during the day.</p>
+      <p class="lead">Wisdom is useful in every part of life.<br>It is also easy to forget.</p>
+      <p class="blurb">Many of the ideas that carry us through a hard week, a difficult conversation or a big decision are centuries old. They fill the letters of Seneca, the notebooks of Marcus Aurelius, the Bible and the essays of Montaigne. But wisdom only helps when we live by it, and that takes regular reminders.</p>
+      <p class="blurb"><i>Wisdom, Distilled</i> sets one hundred of these ideas beside what modern science has found. Often the research confirms the old idea. Sometimes it shows where the old idea was wrong. And now and then, it finds wisdom no one had seen before.</p>
+      <p class="close">Knowing the way is one thing. Walking it is another.</p>
       <!--CTA-->
       <div class="actions">
         <a class="btn" href="#pages">Read three pages</a>
@@ -298,20 +299,20 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
       <!--/CTA-->
     </div>
     <div class="cover">
-      <img src="img/cover.jpg" width="900" height="1391" alt="The front cover of Pearls of Wisdom: oat-colored paper, the title in a classic serif, and a thin red line that ends at a small pearl. Byline: Martin Guay, PhD.">
-      <p class="edition">Paperback · 5.5 × 8.5 in · 155 pages</p>
+      <img src="img/cover.jpg" width="900" height="1391" alt="The front cover of Wisdom, Distilled: cream paper, the title in a classic serif with "Distilled" in red, and a single black ink drop painted with a brush. Byline: Martin Guay, PhD.">
+      <p class="edition">Paperback · 5.5 × 8.5 in · 142 pages</p>
     </div>
   </div>
 
   <svg class="path" viewBox="0 0 1200 80" aria-hidden="true" focusable="false">
-    <path class="line" d="M-10 58 C 160 62, 260 22, 430 34 S 700 70, 860 52 S 1060 30, 1141 45" />
-    <circle class="pearl" cx="1150" cy="46" r="7.5" />
+    <path class="line" d="M-10 58 C 160 62, 260 22, 430 34 S 700 70, 860 52 S 1050 22, 1118 24 C 1142 25, 1150 38, 1150 52" />
+    <path class="drop" d="M1150 57 C 1150.8 59.8, 1156.7 64.2, 1156.7 68.3 C 1156.7 72, 1153.7 75, 1150 75 C 1146.3 75, 1143.3 72, 1143.3 68.3 C 1143.3 64.2, 1149.2 59.8, 1150 57 Z" />
   </svg>
   </main>
 </div>
 
 <figure class="bleed">
-  <img class="photo" src="img/01_christmas_couch_h.jpg" data-v="img/01_christmas_couch_v.jpg" width="1800" height="1013" loading="lazy" alt="Christmas morning: someone in plaid pajamas and wool socks is curled up on the sofa, feet on the cushions, reading Pearls of Wisdom propped on their knees, the book hiding their face. Wrapping paper and the tree around them.">
+  <img class="photo" src="img/01_christmas_couch_h.jpg" data-v="img/01_christmas_couch_v.jpg" width="1800" height="1013" loading="lazy" alt="Christmas morning: someone in plaid pajamas and wool socks is curled up on the sofa, feet on the cushions, reading Wisdom, Distilled propped on their knees, the book hiding their face. Wrapping paper and the tree around them.">
   <div class="wrap"><figcaption>Christmas morning, feet up on the sofa.</figcaption></div>
 </figure>
 
@@ -326,7 +327,7 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
 
     <div class="pages">
       <div class="sample">
-        <article class="page" data-entry="06-16" aria-label="Page 3, Joy">
+        <article class="page" data-entry="06-16" aria-label="Page 84, Joy">
           <p class="label theme">Joy</p>
           <div class="ep">
             <p class="words">If there is a remedy, then what good is being unhappy? Just do it. And if there is none, then why bother?</p>
@@ -344,7 +345,7 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
               <li><span class="mark">Epigraph</span>Shantideva, Bodhicaryāvatāra 6.10, trans. L. D. Barnett, The Path of Light (John Murray, 1909)</li>
             </ol>
           </div>
-          <p class="folio">3</p>
+          <p class="folio">84</p>
         </article>
         <p class="note">“Adapted from” means an old text put into today's English. The original wording is printed at the back.</p>
       </div>
@@ -373,7 +374,7 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
       </div>
 
       <div class="sample">
-        <article class="page" data-entry="05-21" aria-label="Page 77, Stuck">
+        <article class="page" data-entry="05-21" aria-label="Page 21, Stuck">
           <p class="label theme">Stuck</p>
           <div class="ep">
             <p class="words">“Do you ask why such flight does not help you? It is because you flee along with yourself.”</p>
@@ -391,7 +392,7 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
               <li><span class="mark">Epigraph</span>Seneca, Moral Letters 28.2, trans. Richard M. Gummere</li>
             </ol>
           </div>
-          <p class="folio">77</p>
+          <p class="folio">21</p>
         </article>
         <p class="note">Words in quotation marks are the original, or an old translation, exactly as printed.</p>
       </div>
@@ -402,26 +403,25 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
     <div class="contents">
       <div class="intro">
         <span class="label">Contents</span>
-        <h2 id="contents-h"><span data-book="theme-count">Fourteen</span> themes, from presence to character habits.</h2>
+        <h2 id="contents-h"><span data-book="theme-count">Thirteen</span> themes, from presence to character habits.</h2>
         <p>The pages are grouped by theme. Some will speak to you right away, and others will wait for the day you need them.</p>
       </div>
       <div>
         <ol class="toc">
           <!--book:toc-->
-          <li><span class="name">Joy</span><span class="dots"></span><span class="pp">1–7</span></li>
+          <li><span class="name">What Is in Your Control</span><span class="dots"></span><span class="pp">1–7</span></li>
           <li><span class="name">Optimism</span><span class="dots"></span><span class="pp">8–17</span></li>
-          <li><span class="name">To Belong and to Stand Out</span><span class="dots"></span><span class="pp">18–25</span></li>
-          <li><span class="name">The Comparison Trap</span><span class="dots"></span><span class="pp">26–32</span></li>
-          <li><span class="name">Love, Friendship and Closeness</span><span class="dots"></span><span class="pp">33–42</span></li>
-          <li><span class="name">Your Nature: The Big Five</span><span class="dots"></span><span class="pp">43–49</span></li>
-          <li><span class="name">Character Is a Habit</span><span class="dots"></span><span class="pp">50–59</span></li>
-          <li><span class="name">Meaning</span><span class="dots"></span><span class="pp">60–66</span></li>
-          <li><span class="name">Always a Little More</span><span class="dots"></span><span class="pp">67–73</span></li>
-          <li><span class="name">Stuck</span><span class="dots"></span><span class="pp">74–80</span></li>
-          <li><span class="name">What Is in Your Control</span><span class="dots"></span><span class="pp">81–88</span></li>
-          <li><span class="name">Kindness towards Thyself</span><span class="dots"></span><span class="pp">89–96</span></li>
-          <li><span class="name">Adversity, Loss and Grief</span><span class="dots"></span><span class="pp">97–100</span></li>
-          <li><span class="name">Time and Mortality</span><span class="dots"></span><span class="pp">101–105</span></li>
+          <li><span class="name">Stuck</span><span class="dots"></span><span class="pp">18–24</span></li>
+          <li><span class="name">Your Nature</span><span class="dots"></span><span class="pp">25–31</span></li>
+          <li><span class="name">Character Is a Habit</span><span class="dots"></span><span class="pp">32–41</span></li>
+          <li><span class="name">A Friend to Yourself</span><span class="dots"></span><span class="pp">42–50</span></li>
+          <li><span class="name">To Belong and to Stand Out</span><span class="dots"></span><span class="pp">51–57</span></li>
+          <li><span class="name">The Comparison Trap</span><span class="dots"></span><span class="pp">58–64</span></li>
+          <li><span class="name">Love and Friendship</span><span class="dots"></span><span class="pp">65–74</span></li>
+          <li><span class="name">Always a Little More</span><span class="dots"></span><span class="pp">75–81</span></li>
+          <li><span class="name">Joy</span><span class="dots"></span><span class="pp">82–86</span></li>
+          <li><span class="name">Meaning</span><span class="dots"></span><span class="pp">87–93</span></li>
+          <li><span class="name">Hard Times, and the Time We Have</span><span class="dots"></span><span class="pp">94–100</span></li>
           <!--/book:toc-->
         </ol>
       </div>
@@ -430,7 +430,7 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
 
   <section aria-label="How to use the book">
     <div class="daily">
-      <img class="photo" src="img/06_neutral_hands_h.jpg" data-v="img/06_neutral_hands_v.jpg" width="1800" height="1013" loading="lazy" alt="Hands in a cream wool sweater holding Pearls of Wisdom by a bright window.">
+      <img class="photo" src="img/06_neutral_hands_h.jpg" data-v="img/06_neutral_hands_v.jpg" width="1800" height="1013" loading="lazy" alt="Hands in a cream wool sweater holding Wisdom, Distilled by a bright window.">
       <blockquote>
         <span class="label">From A Note on This Book</span>
         <p>Keep this book somewhere you will see it, by the bed or next to the coffee maker. Read one page in the morning, and then try it out during the day: in a meeting, at the dinner table, stuck in traffic.</p>
@@ -478,13 +478,13 @@ footer { padding-block: 5rem max(3rem, calc(env(safe-area-inset-bottom, 0px) + 1
     <div class="author">
       <span class="label">About the author</span>
       <h2 id="author-h">Martin Guay, PhD</h2>
-      <p>Martin Guay, PhD, is a student of wisdom, and a teacher to whoever is curious and up for a good conversation. He follows his mind wherever it leads, always looking for the essence of what works, and why. For him, curiosity is where wisdom starts: the willingness to ask one more question, and to keep asking until the answer is simple enough to live by.</p>
+      <p>Martin Guay holds a PhD in computer science and has spent years researching how things truly work. Getting to the essence is a deeply rooted habit that he applied to wisdom in his life. Over years of reading ancient texts and new research, he amassed and digested the wisdom distilled in this book.</p>
     </div>
   </section>
 
   <footer>
     <div class="foot">
-      <span>Pearls of Wisdom · Published by <span data-book="publisher">Zen Creation™</span></span>
+      <span>Wisdom, Distilled · Published by <span data-book="publisher">Zen Creation™</span></span>
       <span>Scene photos are generated illustrations.</span>
     </div>
   </footer>
