@@ -11,7 +11,8 @@
 //   BOOK_JSON=/path/to/book.json                     use another export
 //
 // Codes ignore capitals and surrounding spaces.
-import { readFile, writeFile, mkdir, readdir, stat } from 'node:fs/promises';
+import { readFile, writeFile, mkdir, readdir, stat, copyFile } from 'node:fs/promises';
+import { execFileSync } from 'node:child_process';
 import { webcrypto as crypto } from 'node:crypto';
 import { createInterface } from 'node:readline/promises';
 import { fileURLToPath } from 'node:url';
@@ -88,7 +89,7 @@ ${cls.includes('bare') ? '' : `<h2 class="matter-title">${x(title)}</h2>`}
 <div class="body">${blocks(bs)}</div>
 </article>`;
 
-function render(book) {
+function render(book, art = new Map()) {
   const out = [];
   out.push(`<article class="page cover-leaf" data-kind="cover" data-title="Cover" aria-label="Cover"><img src="../img/cover.jpg" width="900" height="1391" alt="The front cover of ${x(book.title)}, by ${x(book.byline)}."></article>`);
   out.push(`<article class="page title-leaf" data-kind="matter" data-title="Title page" aria-label="Title page">
@@ -102,8 +103,9 @@ ${PATH_SVG}
     if (s.name) {
       const first = s.days[0]?.no, last = s.days.at(-1)?.no;
       const range = first === last ? `${first}` : `${first}–${last}`;
-      out.push(`<article class="page opener" data-kind="section" data-title="${x(s.name)}" data-range="${range}" aria-label="Section: ${x(s.name)}">
-<p class="label">Section ${named.indexOf(s) + 1} of ${named.length}</p><h2>${x(s.name)}</h2><p class="range">Pages ${range}</p>${PATH_SVG}
+      const pic = art.get(s.id);
+      out.push(`<article class="page opener${pic ? ' with-art' : ''}" data-kind="section" data-title="${x(s.name)}" data-range="${range}" aria-label="Section: ${x(s.name)}">
+<p class="label">Section ${named.indexOf(s) + 1} of ${named.length}</p>${pic ? `<img class="art" src="art/${pic}?v=${x(book.today)}" width="800" height="800" alt="${x(s.artAlt)}" loading="lazy">` : ''}<h2>${x(s.name)}</h2>${s.caption ? `<p class="caption">${x(s.caption)}</p>` : ''}<p class="range">Pages ${range}</p>${pic ? '' : PATH_SVG}
 </article>`);
     }
     for (const d of s.days) out.push(dayPage(d));
@@ -112,6 +114,29 @@ ${PATH_SVG}
   if (book.appendix?.length) out.push(matterPage('Original Wording', book.appendix, 'appendix'));
   for (const f of book.end || []) out.push(matterPage(f.title, f.blocks));
   return out.join('\n');
+}
+
+// ---- Section drawings ---------------------------------------------------------------
+
+// A section opener may carry a drawing and a caption (AgenticBook themes.json `art`, `artAlt`, `caption`; the export
+// copies the drawing to build/art/<id>.png). The drawing goes beside the reader page, as an 800 px JPEG when macOS
+// sips is there, else as the PNG. It holds no book text, so it is not encrypted; the caption is, with the pages.
+const ART_DIR = path.join(path.dirname(OUT), 'art');
+async function copyArt(book) {
+  const files = new Map();
+  for (const s of book.sections || []) {
+    if (!s.name || !s.art) continue;
+    const src = path.join(path.dirname(SOURCE), s.art);
+    await mkdir(ART_DIR, { recursive: true });
+    try {
+      execFileSync('sips', ['-s', 'format', 'jpeg', '-s', 'formatOptions', '85', '-Z', '800', src, '--out', path.join(ART_DIR, `${s.id}.jpg`)], { stdio: 'ignore' });
+      files.set(s.id, `${s.id}.jpg`);
+    } catch {
+      await copyFile(src, path.join(ART_DIR, `${s.id}.png`));
+      files.set(s.id, `${s.id}.png`);
+    }
+  }
+  return files;
 }
 
 // ---- Freshness: warn when the book changed after its last export -----------------
@@ -148,7 +173,8 @@ const exported = (await stat(SOURCE)).mtimeMs;
 const changed = await newerThan(BOOK_DIR, exported);
 if (changed) console.warn(`Warning: ${changed} book file${changed === 1 ? '' : 's'} changed after the last export. Run "npm run export" in AgenticBook for the latest pages.`);
 
-const html = render(book);
+const art = await copyArt(book);
+const html = render(book, art);
 const pages = (book.sections || []).reduce((n, s) => n + s.days.length, 0);
 if (!pages) throw new Error(`The export at ${SOURCE} has no pages.`);
 
