@@ -16,14 +16,21 @@
   #picker { position: absolute; inset: 0; display: grid; place-content: center; gap: 4vh; text-align: center; padding: 4vh 4vw; }
   #picker h1 { margin: 0; font-weight: 600; font-size: clamp(22px, 3.2vh, 40px); letter-spacing: .02em; }
   #cards { display: flex; gap: 3vw; justify-content: center; flex-wrap: wrap; }
-  .card { width: clamp(180px, 22vw, 300px); border: 0; padding: 0; border-radius: 18px; overflow: hidden; cursor: pointer;
-          background: #ffffff10; color: inherit; font: inherit; text-align: left; box-shadow: 0 10px 40px #0006;
-          transition: transform .2s, box-shadow .2s; }
-  .card:hover, .card:focus-visible { transform: translateY(-6px); box-shadow: 0 16px 50px #000a; outline: none; }
+  .card { width: clamp(180px, 22vw, 300px); border-radius: 18px; overflow: hidden; background: #ffffff10;
+          box-shadow: 0 10px 40px #0006; transition: transform .2s, box-shadow .2s; display: flex; flex-direction: column; }
+  .card:hover, .card:focus-within { transform: translateY(-6px); box-shadow: 0 16px 50px #000a; }
+  .card .go { border: 0; padding: 0; margin: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+  .card .go:focus-visible { outline: none; }
   .card img { display: block; width: 100%; aspect-ratio: 3 / 4; object-fit: cover; background: #ffffff14; }
-  .card div { padding: 14px 16px 16px; }
+  .card .go div { padding: 14px 16px 16px; }
   .card b { display: block; font-size: 1.15em; }
   .card span { color: var(--soft); font-size: .9em; }
+  /* a character drawn in more than one style: the switch under its card (2D | 3D) */
+  .card .styles { display: flex; gap: 6px; padding: 0 16px 16px; margin-top: -4px; }
+  .card .styles button { flex: 1; border: 1px solid #ffffff30; background: none; color: var(--soft); font: inherit; font-size: .85em;
+                         padding: 6px 0; border-radius: 999px; cursor: pointer; transition: background .15s, color .15s; }
+  .card .styles button[aria-pressed="true"] { background: var(--ink); color: #1b1430; border-color: var(--ink); }
+  .card .styles button:hover { color: var(--ink); }
   .card .resting { display: block; margin-top: 8px; font-style: normal; font-size: .82em; color: var(--soft); opacity: .8; }
 
   /* the stage */
@@ -54,6 +61,16 @@
   body.debug #debug { display: block; }
   #home { position: absolute; left: 3vw; top: 3vh; color: var(--soft); text-decoration: none; font-size: 15px; z-index: 2; }
   #home:hover { color: var(--ink); }
+  /* the arrival video (site.json "intro") */
+  #intro { position: fixed; inset: 0; z-index: 10; background: #000; display: grid; place-items: center; transition: opacity .4s; }
+  #intro.out { opacity: 0; }
+  #intro video { width: 100%; height: 100%; object-fit: contain; }
+  #intro video::cue { font-size: clamp(15px, 2.4vh, 26px); background: #000a; }
+  #intro .bar { position: absolute; top: 3vh; right: 3vw; display: flex; gap: 10px; }
+  #intro button, #picker .replay { border: 1px solid #ffffff50; background: #0008; color: var(--ink); font: inherit; font-size: 15px;
+         padding: 8px 16px; border-radius: 999px; cursor: pointer; }
+  #intro button:hover, #picker .replay:hover { background: var(--ink); color: #1b1430; }
+  #picker .replay { justify-self: center; background: none; color: var(--soft); border-color: #ffffff30; }
   [hidden] { display: none !important; }
 </style>
 </head>

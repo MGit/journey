@@ -1,0 +1,31 @@
+{
+ "title": "Martin",
+ "tagline": "the cartoon of the guy who makes these characters",
+ "voice": "martin/neutral",
+ "enter": null,
+ "exit": null,
+ "wall": "#3a2a20",
+ "background": "background.webp",
+ "blend": "normal",
+ "languages": [
+  "en"
+ ],
+ "ask_s": 7,
+ "ask_note": "(The person is quiet. In one short line, take the lead: offer to make up a character together, or if you're already making one, ask for the next detail. If you don't know yet what they're into, ask one easy question about what they like to make or do instead. Don't mention that they were quiet.)",
+ "greeting_note": "(The person has just arrived. Say hi warmly in one short sentence and ask what they're working on or dreaming up lately. Don't mention this note.)",
+ "demo": "demo.wav",
+ "card_state": null,
+ "slug": "martin-toon",
+ "approved": true,
+ "offline_note": null,
+ "end_note": null,
+ "key": null,
+ "variant_of": null,
+ "variant_label": null,
+ "deck": null,
+ "quiet_notes": {
+  "reassure": "(Still quiet. Say one short easy line: no rush, they can talk to you whenever they like, or say bye when they're ready. Don't ask anything new. Don't mention this note.)"
+ },
+ "voice_note": "martin/neutral = the 1.7B fine-tune; the voice server falls back to 'martin' (zero-shot) if it's missing",
+ "approved_note": "2026-12-11: the author asked to put it on zencreation.org"
+}

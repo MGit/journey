@@ -1,0 +1,28 @@
+{
+ "title": "Miss Seethrough",
+ "tagline": "the fortune teller who sees right through you",
+ "voice": "miss-seethrough",
+ "enter": null,
+ "exit": null,
+ "wall": "#161a2b",
+ "background": "background.webp",
+ "blend": "normal",
+ "languages": [
+  "en",
+  "fr"
+ ],
+ "ask_s": 7,
+ "ask_note": "(The person is quiet. If you don't know yet what brings them here, gently ask again, or offer to draw a card for them. Otherwise say something short and in character to draw them in. Don't mention that they were quiet.)",
+ "greeting_note": "(The person has just arrived. Greet them warmly in one short sentence and ask what brings them here today. Don't mention this note.)",
+ "demo": "demo.wav",
+ "card_state": null,
+ "slug": "miss-seethrough-3d",
+ "approved": true,
+ "offline_note": null,
+ "end_note": null,
+ "key": "soft",
+ "variant_of": "miss-seethrough",
+ "variant_label": "3D",
+ "deck": "deck/deck.json",
+ "approved_note": "2026-12-11: the author asked to put it on zencreation.org"
+}

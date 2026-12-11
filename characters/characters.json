@@ -1,8 +1,16 @@
 [
  {
-  "slug": "miss-seethrough",
+  "slug": "miss-seethrough-3d",
   "title": "Miss Seethrough",
   "tagline": "the fortune teller who sees right through you",
-  "card": "characters/miss-seethrough/card.jpg"
+  "card": "characters/miss-seethrough-3d/card.jpg",
+  "variant_of": "miss-seethrough",
+  "variant_label": "3D"
+ },
+ {
+  "slug": "martin-toon",
+  "title": "Martin",
+  "tagline": "the cartoon of the guy who makes these characters",
+  "card": "characters/martin-toon/card.jpg"
  }
 ]

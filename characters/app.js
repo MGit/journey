@@ -62,30 +62,112 @@ function voiceUp() {
   });
 }
 
+// The arrival video (site.json "intro"): plays once per visit before the cards, with sound if the browser allows it
+// (else muted with captions and a "Sound on" button); Skip, Escape or its end goes on to the cards. ?intro=0 skips it.
+function playIntro() {
+  const I = SITE.intro;
+  return new Promise((done) => {
+    const box = document.createElement("div");
+    box.id = "intro";
+    box.innerHTML = `<video playsinline preload="auto"></video>
+      <div class="bar"><button class="sound" hidden>Sound on</button><button class="skip">Skip ›</button></div>`;
+    const v = box.querySelector("video");
+    v.src = I.video;
+    if (I.poster) v.poster = I.poster;
+    if (I.captions) {
+      const t = Object.assign(document.createElement("track"), { kind: "captions", srclang: "en", label: "English", src: I.captions, default: true });
+      v.append(t);
+    }
+    const sound = box.querySelector(".sound");
+    let over = false;
+    const finish = () => {
+      if (over) return;
+      over = true;
+      sessionStorage.setItem("intro_seen", "1");
+      v.pause();
+      removeEventListener("keydown", key);
+      box.classList.add("out");
+      setTimeout(() => box.remove(), 400);
+      done();
+    };
+    const key = (e) => { if (e.key === "Escape" || e.key === "Enter") finish(); };
+    addEventListener("keydown", key);
+    box.querySelector(".skip").onclick = finish;
+    sound.onclick = () => { v.muted = false; sound.hidden = true; };
+    v.onended = finish;
+    v.onerror = finish;
+    document.body.append(box);
+    box.querySelector(".skip").focus();
+    v.play().catch(() => { v.muted = true; sound.hidden = false; v.play().catch(finish); });
+  });
+}
+
 async function picker() {
   document.title = "Talk to a character";
   const list = await (await fetch("characters.json")).json();
   const cards = $("#cards");
+  // a character with variants (live.json "variant_of": another slug, e.g. Miss Seethrough 2D and 3D) is one card with a
+  // style switch; the main one comes first, the last pick is remembered
+  const slugs = new Set(list.map((c) => c.slug));
+  const groups = [];
   for (const c of list) {
+    const home = c.variant_of && slugs.has(c.variant_of) ? c.variant_of : c.slug;
+    let g = groups.find((x) => x.home === home);
+    if (!g) groups.push((g = { home, items: [] }));
+    if (c.slug === home) g.items.unshift(c); else g.items.push(c);
+  }
+  const go = async (slug) => {
+    if (SITE.contact?.email && !(await up)) {      // no voice right now: an email draft asking when
+      location.href = `mailto:${SITE.contact.email}?subject=${encodeURIComponent(SITE.contact.subject || "When can I try your Character?")}`;
+      return;
+    }
+    const q = new URLSearchParams(location.search); q.set("character", slug); location.search = q;
+  };
+  for (const g of groups) {
+    const remembered = g.items.find((c) => c.slug === localStorage.getItem(`style:${g.home}`));
+    let cur = remembered || g.items[0];
+    const card = document.createElement("div");
+    card.className = "card";
     const b = document.createElement("button");
-    b.className = "card";
-    b.innerHTML = `<img alt="" src="${esc(c.card || "")}"><div><b>${esc(c.title)}</b><span>${esc(c.tagline || "")}</span></div>`;
-    b.onclick = async () => {
-      if (SITE.contact?.email && !(await up)) {      // no voice right now: an email draft asking when
-        location.href = `mailto:${SITE.contact.email}?subject=${encodeURIComponent(SITE.contact.subject || "When can I try your Character?")}`;
-        return;
-      }
-      const q = new URLSearchParams(location.search); q.set("character", c.slug); location.search = q;
+    b.className = "go";
+    b.innerHTML = `<img alt=""><div><b></b><span></span></div>`;
+    const show = (c) => {
+      cur = c;
+      b.querySelector("img").src = c.card || "";
+      b.querySelector("b").textContent = c.title;
+      b.querySelector("span").textContent = c.tagline || "";
+      for (const o of card.querySelectorAll(".styles button")) o.setAttribute("aria-pressed", String(o.dataset.slug === c.slug));
     };
-    cards.append(b);
+    b.onclick = () => go(cur.slug);
+    card.append(b);
+    if (g.items.length > 1) {
+      const sw = document.createElement("div");
+      sw.className = "styles";
+      for (const c of g.items) {
+        const o = document.createElement("button");
+        o.dataset.slug = c.slug;
+        o.textContent = c.variant_label || c.slug;
+        o.onclick = () => { show(c); localStorage.setItem(`style:${g.home}`, c.slug); };
+        sw.append(o);
+      }
+      card.append(sw);
+    }
+    show(cur);
+    cards.append(card);
   }
   const up = SITE.contact?.email ? voiceUp() : Promise.resolve(true);
   up.then((ok) => {
     if (ok) return;
-    for (const b of cards.querySelectorAll(".card div"))
+    for (const b of cards.querySelectorAll(".card .go div"))
       b.insertAdjacentHTML("beforeend", `<em class="resting">Not available right now. Tap to ask when you can try it.</em>`);
   });
   if (SITE.home) { const a = $("#home"); a.href = SITE.home; a.textContent = `← ${SITE.home_label || "Back"}`; a.hidden = false; }
+  if (SITE.intro?.video) {                     // a link under the cards to watch the arrival video again
+    const a = Object.assign(document.createElement("button"), { className: "replay", textContent: `▶ ${SITE.intro.title || "Watch the intro"}` });
+    a.onclick = () => { $("#picker").hidden = true; playIntro().then(() => { $("#picker").hidden = false; }); };
+    $("#picker").append(a);
+    if (P.get("intro") !== "0" && !sessionStorage.getItem("intro_seen")) await playIntro();
+  }
   $("#picker").hidden = false;
   cards.querySelector("button")?.focus();
 }

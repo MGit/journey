@@ -5,5 +5,11 @@
  "contact": {
   "email": "lemailamartin@gmail.com",
   "subject": "When can I try your Character?"
+ },
+ "intro": {
+  "video": "intro/intro.mp4",
+  "poster": "intro/poster.jpg",
+  "captions": "intro/intro.vtt",
+  "title": "Watch Miss Seethrough meet Martin"
  }
 }

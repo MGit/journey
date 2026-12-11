@@ -1,0 +1,157 @@
+{
+ "schema": 1,
+ "frame": {
+  "width": 1920,
+  "height": 1080
+ },
+ "start": "idle",
+ "base": "idle",
+ "states": {
+  "idle": {
+   "label": "Idle, medium shot",
+   "brief": "framed from the mid-thigh up, facing the viewer, relaxed and friendly, both hands loosely in front of him at waist height, the mouth closed in a warm friendly smile",
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "idle": {
+    "motion": "still"
+   },
+   "asset": "states/idle.webp",
+   "layout": [
+    0.5,
+    0.5
+   ],
+   "face": "face/idle/face.json",
+   "talk_bend": {
+    "origin": [
+     0.5,
+     1.0
+    ],
+    "scale": 0.5
+   },
+   "note": "r2 (2026-12-11): natural proportions from the v2/v3 scene still (the author disliked the big caricature head), Seedream 5.5 edit"
+  },
+  "open_palms": {
+   "label": "Talking: open palms",
+   "brief": "both palms up and open in front of him at waist height, an open explaining gesture",
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "idle": {
+    "motion": "still"
+   },
+   "asset": "states/open_palms.webp",
+   "reference": "idle",
+   "group": "talk_pose",
+   "talk_bend": {
+    "origin": [
+     0.5,
+     1.0
+    ],
+    "scale": 0.5
+   },
+   "layout": [
+    0.25,
+    0.75
+   ],
+   "face": "face/open_palms/face.json"
+  },
+  "point_up": {
+   "label": "Talking: point up",
+   "brief": "his right hand raised to shoulder height, index finger up, making a point; the other hand at his waist",
+   "anchor": [
+    0.5,
+    0.5
+   ],
+   "idle": {
+    "motion": "still"
+   },
+   "asset": "states/point_up.webp",
+   "reference": "idle",
+   "group": "talk_pose",
+   "talk_bend": {
+    "origin": [
+     0.5,
+     1.0
+    ],
+    "scale": 0.5
+   },
+   "layout": [
+    0.75,
+    0.75
+   ],
+   "face": "face/point_up/face.json"
+  }
+ },
+ "transitions": {
+  "idle_to_open_palms": {
+   "from": "idle",
+   "to": "open_palms",
+   "label": "cut idle -> open_palms",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "idle_to_point_up": {
+   "from": "idle",
+   "to": "point_up",
+   "label": "cut idle -> point_up",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "open_palms_to_idle": {
+   "from": "open_palms",
+   "to": "idle",
+   "label": "cut open_palms -> idle",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "open_palms_to_point_up": {
+   "from": "open_palms",
+   "to": "point_up",
+   "label": "cut open_palms -> point_up",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "point_up_to_idle": {
+   "from": "point_up",
+   "to": "idle",
+   "label": "cut point_up -> idle",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  },
+  "point_up_to_open_palms": {
+   "from": "point_up",
+   "to": "open_palms",
+   "label": "cut point_up -> open_palms",
+   "brief": "",
+   "duration_s": 0,
+   "trigger": "cue",
+   "asset": null,
+   "cut": true,
+   "group": "talk_cut"
+  }
+ },
+ "spans": {}
+}
