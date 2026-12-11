@@ -20,11 +20,11 @@
  ],
  "blink": "eyes_blink",
  "files": {
-  "mouth_X": "mouth_X.png",
-  "mouth_B": "mouth_B.png",
-  "mouth_C": "mouth_C.png",
-  "mouth_D": "mouth_D.png",
-  "eyes_blink": "eyes_blink.png"
+  "mouth_X": "../idle/mouth_X.webp",
+  "mouth_B": "../idle/mouth_B.webp",
+  "mouth_C": "../idle/mouth_C.webp",
+  "mouth_D": "../idle/mouth_D.webp",
+  "eyes_blink": "../idle/eyes_blink.webp"
  },
  "quantizer": {
   "thresholds": [

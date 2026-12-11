@@ -14,7 +14,7 @@
  "ask_s": 7,
  "ask_note": "(The person is quiet. If you don't know yet what brings them here, gently ask again, or offer to draw a card for them. Otherwise say something short and in character to draw them in. Don't mention that they were quiet.)",
  "greeting_note": "(The person has just arrived. Greet them warmly in one short sentence and ask what brings them here today. Don't mention this note.)",
- "demo": "demo.wav",
+ "demo": "demo.m4a",
  "card_state": null,
  "slug": "miss-seethrough-3d",
  "approved": true,

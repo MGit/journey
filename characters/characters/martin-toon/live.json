@@ -13,7 +13,7 @@
  "ask_s": 7,
  "ask_note": "(The person is quiet. In one short line, take the lead: offer to make up a character together, or if you're already making one, ask for the next detail. If you don't know yet what they're into, ask one easy question about what they like to make or do instead. Don't mention that they were quiet.)",
  "greeting_note": "(The person has just arrived. Say hi warmly in one short sentence and ask what they're working on or dreaming up lately. Don't mention this note.)",
- "demo": "demo.wav",
+ "demo": "demo.m4a",
  "card_state": null,
  "slug": "martin-toon",
  "approved": true,
